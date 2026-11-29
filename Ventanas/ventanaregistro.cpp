@@ -116,7 +116,7 @@ void VentanaRegistro::solicitarRegistro(){
     }
 
     limpiarCampos();
-    sistemaUsuarios.guardarAgendaEnArchivo();
+    sistemaUsuarios.guardarUsuariosEnArchivo();
     emit registroExitoso();
 }
 

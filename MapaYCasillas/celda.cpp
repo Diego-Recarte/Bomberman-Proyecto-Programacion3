@@ -174,7 +174,13 @@ void Celda::dibujar(QGraphicsScene* escena,int x,int y,int tamanoCelda,int taman
             break;
         }
         case TipoItem::Portal:{
-            relleno = QBrush(Qt::magenta);
+            static const QPixmap imagenPared(":/portal");
+            if (imagenPared.isNull()){
+                relleno = QBrush(Qt::darkGray);
+            }else{
+                const QPixmap imagenAjustada = imagenPared.scaled(tamanoCelda,tamanoCelda,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+                relleno = QBrush(imagenAjustada);
+            }
             break;
         }
         case TipoItem::cura:{

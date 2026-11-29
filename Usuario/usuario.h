@@ -6,13 +6,14 @@
 
 
 class Usuario{
+
 private:
     std::string nombre;
     std::string PIN;
     int nivel;
     int trofeos;
-
-
+    int volumenMusica;
+    int volumenEfectos;
 
 public:
     Usuario(std::string nombreN,std::string PINN,int nivelN,int trofeosN);
@@ -22,6 +23,10 @@ public:
     int obtenerTrofeos();
     int obtenerPuntaje();
 
+    int obtenerVolumenMusica();
+    int obtenerVolumenEfectos();
+    void establecerVolumenMusica(int volumen);
+    void establecerVolumenEfectos(int volumen);
 };
 
 #endif // USUARIO_H

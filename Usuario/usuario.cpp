@@ -1,9 +1,7 @@
 #include "usuario.h"
 
-Usuario::Usuario(std::string nombreN,std::string PINN,int nivelN,int trofeosN): nombre(nombreN), PIN(PINN), nivel(nivelN), trofeos(trofeosN){
-
+Usuario::Usuario(std::string nombreN,std::string PINN,int nivelN,int trofeosN): nombre(nombreN), PIN(PINN), nivel(nivelN), trofeos(trofeosN),volumenMusica(50), volumenEfectos(50){
 }
-
 
 
 std::string Usuario::obtenerNombre(){
@@ -22,3 +20,23 @@ int Usuario::obtenerPuntaje(){
     return trofeos * nivel;
 }
 
+
+int Usuario::obtenerVolumenMusica(){
+    return volumenMusica;
+}
+int Usuario::obtenerVolumenEfectos(){
+    return volumenEfectos;
+}
+
+void Usuario::establecerVolumenMusica(int volumen){
+    if (volumen < 0 ||volumen > 100){
+        return;
+    }
+    volumenMusica = volumen;
+}
+void Usuario::establecerVolumenEfectos(int volumen){
+    if (volumen < 0 || volumen > 100){
+        return;
+    }
+    volumenEfectos = volumen;
+}

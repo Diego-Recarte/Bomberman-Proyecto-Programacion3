@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia)
 
 add_executable(${PROJECT_NAME}
     controladorjuego.h controladorjuego.cpp
@@ -53,6 +53,9 @@ add_executable(${PROJECT_NAME}
 
     Ventanas/ventanaranking.h Ventanas/ventanaranking.cpp
     Enemigos/fantasma.h Enemigos/fantasma.cpp
+    nivel.h nivel.cpp
+    gestoraudio.h gestoraudio.cpp
+    ventanaajustes.h ventanaajustes.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
@@ -66,7 +69,11 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/Usuario"
 )
 
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    Qt6::Widgets
+    Qt6::Multimedia
+)
 
 include(GNUInstallDirs)
 install(TARGETS ${PROJECT_NAME}

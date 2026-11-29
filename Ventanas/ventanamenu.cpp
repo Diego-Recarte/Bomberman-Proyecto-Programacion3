@@ -5,11 +5,11 @@
 #include <QLabel>
 #include <QPushButton>
 
-#include "Boton.h"
+#include "boton.h"
+#include <QHBoxLayout>
 #include "sistemausuarios.h"
 #include <QMessageBox>
-VentanaMenu::VentanaMenu(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre),sistemaUsuarios(sistema)
-{
+VentanaMenu::VentanaMenu(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre),sistemaUsuarios(sistema){
 
     setObjectName("menu");
 
@@ -19,6 +19,34 @@ VentanaMenu::VentanaMenu(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre
 
     QLabel* placeholder = new QLabel(" ", this);
     placeholder->setAlignment(Qt::AlignCenter);
+    QHBoxLayout* barraSuperior = new QHBoxLayout();
+    barraSuperior->addStretch();
+
+    btnAjustes = new QPushButton(this);
+    btnAjustes->setIcon(QIcon(":/altavoz"));
+    btnAjustes->setIconSize(QSize(60, 60));
+    btnAjustes->setFixedSize(70, 70);
+    btnAjustes->setCursor(Qt::PointingHandCursor);
+    btnAjustes->setToolTip("Ajustes de audio");
+    btnAjustes->setFlat(true);
+    btnAjustes->setStyleSheet(
+        "QPushButton {"
+        "   background-color: transparent;"
+        "   border: none;"
+        "}"
+        "QPushButton:hover {"
+        "   background-color: rgba(255, 255, 255, 40);"
+        "   border-radius: 35px;"
+        "}"
+        "QPushButton:pressed {"
+        "   background-color: rgba(255, 255, 255, 80);"
+        "   border-radius: 35px;"
+        "}"
+    );
+
+
+    barraSuperior->addWidget(btnAjustes);
+    principal->addLayout(barraSuperior);
 
     QGridLayout* grid = new QGridLayout();
 
@@ -34,6 +62,7 @@ VentanaMenu::VentanaMenu(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre
 
     btnBorrarCuenta = new Boton(this,"Borrar cuenta",250,70,"#922b21");
 
+
     grid->addWidget(btnJugar->obtenerBoton(), 0, 0);
     grid->addWidget(btnInstrucciones->obtenerBoton(), 0, 1);
     grid->addWidget(btnRanking->obtenerBoton(), 1, 0);
@@ -43,6 +72,8 @@ VentanaMenu::VentanaMenu(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre
 
     principal->addWidget(placeholder, 1);
     principal->addLayout(grid);
+
+    connect(btnAjustes, &QPushButton::clicked, this, &VentanaMenu::ajustesSolicitados);
 
     connect(btnBorrarCuenta->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::borrarCuenta);
 
@@ -55,7 +86,6 @@ VentanaMenu::VentanaMenu(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre
     connect(btnSalir->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::salirSolicitado);
     connect(btnCerrarSesion->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::cerrarSesion);
 }
-
 void VentanaMenu::borrarCuenta(){
     const auto respuesta = QMessageBox::question(this,"Borrar cuenta","¿Quieres borrar tu cuenta?\n""Se eliminarán sus datos de la lista de usuarios.",QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
 
@@ -69,23 +99,23 @@ void VentanaMenu::borrarCuenta(){
     }
 
     QMessageBox::information( this, "Cuenta borrada", "La cuenta se eliminó correctamente." );
-    sistemaUsuarios.guardarAgendaEnArchivo();
+    sistemaUsuarios.guardarUsuariosEnArchivo();
 
     emit cuentaBorrada();
 }
 
-VentanaMenu::~VentanaMenu()
-{
+VentanaMenu::~VentanaMenu(){
     delete btnJugar;
     delete btnInstrucciones;
     delete btnRanking;
     delete btnSalir;
     delete btnCerrarSesion;
     delete btnBorrarCuenta;
+
 }
 void VentanaMenu::cerrarSesion(){
     sistemaUsuarios.cerrarSesion();
-    sistemaUsuarios.guardarAgendaEnArchivo();
+    sistemaUsuarios.guardarUsuariosEnArchivo();
 
     emit sesionCerrada();
 }

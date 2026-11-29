@@ -1,8 +1,7 @@
 #include "mapa.h"
 
 
-Mapa::Mapa(int filas, int columnas, int tamanoCelda)
-{
+Mapa::Mapa(int filas, int columnas, int tamanoCelda){
     this->filas = filas;
     this->columnas = columnas;
     this->tamanoCelda = tamanoCelda;

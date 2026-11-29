@@ -73,7 +73,7 @@ private:
     int bombasActivas;
     int vidaActual;
     int vidaMaxima;
-    int cooldownDanioMs = 0;
+    int cooldownDanioMs = 2;
     int tamanioJugador=10;
     int alcance=3;
 

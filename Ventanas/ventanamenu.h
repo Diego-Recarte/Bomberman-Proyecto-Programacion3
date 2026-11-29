@@ -5,6 +5,7 @@
 
 class Boton;
 class SistemaUsuarios;
+class QPushButton;
 
 class VentanaMenu : public QWidget{
     Q_OBJECT
@@ -20,12 +21,14 @@ signals:
     void salirSolicitado();
     void sesionCerrada();
     void cuentaBorrada();
+    void ajustesSolicitados();
 
 private:
     Boton* btnJugar = nullptr;
     Boton* btnInstrucciones = nullptr;
     Boton* btnRanking = nullptr;
     Boton* btnSalir = nullptr;
+    QPushButton* btnAjustes = nullptr;
 
     SistemaUsuarios& sistemaUsuarios;
 

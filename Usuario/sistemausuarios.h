@@ -15,9 +15,14 @@ public:
     std::string obtenerNombreActivo() const;
     void cerrarSesion();
     bool borrarCuentaActiva();
-    void cargarContactosDesdeArchivo();
-    void guardarAgendaEnArchivo();
-    ListaUsuarios &obtenerListas();
+    void cargarUsuariosDesdeArchivo();
+    void guardarUsuariosEnArchivo();
+    ListaUsuarios &obtenerLista();
+
+
+
+
+    Usuario* obtenerUsuarioActivo();
 
 
 private:

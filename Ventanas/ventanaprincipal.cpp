@@ -2,13 +2,14 @@
 
 #include <QStackedWidget>
 #include <QVBoxLayout>
-
+#include "gestoraudio.h"
 #include "ventanamenu.h"
 #include "ventanabienvenida.h"
 #include "ventanajuego.h"
 #include "ventanainiciosesion.h"
 #include "ventanaregistro.h"
 #include "ventanaranking.h"
+#include "ventanaajustes.h"
 #include <QMessageBox>
 
 #include <iostream>
@@ -23,6 +24,18 @@ VentanaPrincipal::VentanaPrincipal( SistemaUsuarios& sistema, QWidget* padre): Q
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(pantallas);
+
+    hiloAudio = new QThread(this);
+
+    gestorAudio = new GestorAudio();
+    gestorAudio->moveToThread(hiloAudio);
+
+    connect(hiloAudio,&QThread::finished,gestorAudio,&QObject::deleteLater);
+
+    connect(hiloAudio, &QThread::started, gestorAudio, &GestorAudio::inicializar);
+    connect(hiloAudio, &QThread::finished, gestorAudio, &QObject::deleteLater);
+
+    hiloAudio->start();
 
 
 
@@ -65,11 +78,37 @@ VentanaPrincipal::VentanaPrincipal( SistemaUsuarios& sistema, QWidget* padre): Q
     connect( menu, &VentanaMenu::rankingSolicitado, this, &VentanaPrincipal::mostrarRanking );
 
     connect( ranking, &VentanaRanking::volverSolicitado, this, &VentanaPrincipal::mostrarMenu );
+    ajustes = new VentanaAjustes(sistema);
+    pantallas->addWidget(ajustes);
+
+    connect(menu,&VentanaMenu::ajustesSolicitados,this,&VentanaPrincipal::mostrarAjustes);
+    connect(ajustes,&VentanaAjustes::volverSolicitado,this,&VentanaPrincipal::mostrarMenu);
+
+    connect(ajustes,&VentanaAjustes::volumenMusicaCambiado,gestorAudio,[gestor = gestorAudio](int volumen){
+        gestor->cambiarVolumenMusica(volumen / 100.0);
+    });
+
+    connect(ajustes,&VentanaAjustes::volumenEfectosCambiado,gestorAudio,[gestor = gestorAudio](int volumen){
+        gestor->cambiarVolumenEfectos(volumen / 100.0);
+    });
+
+
+    QMetaObject::invokeMethod(gestorAudio, [this]() {
+        gestorAudio->reproducirMusica("qrc:/musica");
+    });
     mostrarBienvenida();
 }
 
-void VentanaPrincipal::mostrarMenu(){
+VentanaPrincipal::~VentanaPrincipal(){
+    if (hiloAudio != nullptr) {
+        sistema.guardarUsuariosEnArchivo();
+        hiloAudio->quit();
+        hiloAudio->wait();
+    }
 
+}
+void VentanaPrincipal::mostrarMenu(){
+    ajustes->cargarValores();
     pantallas->setCurrentWidget(menu);
 }
 
@@ -101,4 +140,9 @@ void VentanaPrincipal::mostrarRegistro()
 void VentanaPrincipal::mostrarRanking(){
     ranking->actualizarRanking();
     pantallas->setCurrentWidget(ranking);
+}
+
+void VentanaPrincipal::mostrarAjustes(){
+    ajustes->cargarValores();
+    pantallas->setCurrentWidget(ajustes);
 }

@@ -61,8 +61,7 @@ bool SistemaUsuarios::borrarCuentaActiva(){
 }
 
 
-
-void SistemaUsuarios::cargarContactosDesdeArchivo(){
+void SistemaUsuarios::cargarUsuariosDesdeArchivo(){
     std::ifstream archivoEntrada(NOMBRE_ARCHIVO.c_str());
     usuarios.vaciar();
 
@@ -80,53 +79,102 @@ void SistemaUsuarios::cargarContactosDesdeArchivo(){
         size_t p1 = linea.find(DELIMITADOR);
         size_t p2 = (p1 == std::string::npos) ?std::string::npos : linea.find(DELIMITADOR, p1 + 1);
         size_t p3 = (p2 == std::string::npos) ? std::string::npos : linea.find(DELIMITADOR, p2 + 1);
+        size_t p4 = (p3 == std::string::npos) ? std::string::npos : linea.find(DELIMITADOR, p3 + 1);
+        size_t p5 = (p4 == std::string::npos) ? std::string::npos : linea.find(DELIMITADOR, p4 + 1);
 
         if (p1 == std::string::npos || p2 == std::string::npos ||  p3 == std::string::npos ){
+            continue;
+        }
+
+        if (p4 != std::string::npos && p5 == std::string::npos){
             continue;
         }
 
         std::string nombre = linea.substr(0, p1);
         std::string PIN = linea.substr(p1 + 1, p2 - (p1 + 1));
         std::string nivelTexto = linea.substr(p2 + 1, p3 - (p2 + 1));
-        std::string trofeosTexto = linea.substr(p3 + 1);
+        std::string trofeosTexto;
+        std::string volumenMusicaTexto = "50";
+        std::string volumenEfectosTexto = "50";
+
+        if (p4 == std::string::npos){
+            trofeosTexto = linea.substr(p3 + 1);
+        }
+        else{
+            trofeosTexto = linea.substr(p3 + 1, p4 - (p3 + 1));
+            volumenMusicaTexto = linea.substr(p4 + 1, p5 - (p4 + 1));
+            volumenEfectosTexto = linea.substr(p5 + 1);
+        }
+
         int nivel= 0;
         int trofeo=0;
-
+        int volumenMusica = 50;
+        int volumenEfectos = 50;
 
         try{
-             nivel = stoi(nivelTexto);
+            nivel = stoi(nivelTexto);
         }
         catch (...){
             continue;
         }
 
         try{
-             trofeo = stoi(trofeosTexto);
+            trofeo = stoi(trofeosTexto);
         }
         catch (...){
             continue;
         }
+
+        try{
+            volumenMusica = stoi(volumenMusicaTexto);
+            volumenEfectos = stoi(volumenEfectosTexto);
+        }
+        catch (...){
+            continue;
+        }
+
         usuarios.agregar(nombre,PIN,nivel, trofeo);
+
+        NodoUsuario* nodo = usuarios.buscarPorNombre(nombre);
+
+        if (nodo != nullptr){
+            nodo->usuario.establecerVolumenMusica(volumenMusica);
+            nodo->usuario.establecerVolumenEfectos(volumenEfectos);
+        }
     }
 
     archivoEntrada.close();
 }
 
-
-void  SistemaUsuarios::guardarAgendaEnArchivo(){
+void  SistemaUsuarios::guardarUsuariosEnArchivo(){
     std::ofstream archivoSalida(NOMBRE_ARCHIVO.c_str(),  std::ios::trunc);
 
     if (!archivoSalida.is_open()){
         return;
     }
 
-    for (int indice = 0; indice < (int)usuarios.obtenerCantidad(); indice++){
-        archivoSalida << usuarios.obtenerPorIndice(indice)->usuario.obtenerNombre() << DELIMITADOR<< usuarios.obtenerPorIndice(indice)->usuario.obtenerContrasena() << DELIMITADOR<< usuarios.obtenerPorIndice(indice)->usuario.obtenerNivel() << DELIMITADOR << usuarios.obtenerPorIndice(indice)->usuario.obtenerTrofeos() << "\n";
+    for (int indice = 0; indice < usuarios.obtenerCantidad(); indice++){archivoSalida << usuarios.obtenerPorIndice(indice)->usuario.obtenerNombre() << DELIMITADOR<< usuarios.obtenerPorIndice(indice)->usuario.obtenerContrasena() << DELIMITADOR<< usuarios.obtenerPorIndice(indice)->usuario.obtenerNivel() << DELIMITADOR<< usuarios.obtenerPorIndice(indice)->usuario.obtenerTrofeos() << DELIMITADOR<< usuarios.obtenerPorIndice(indice)->usuario.obtenerVolumenMusica() << DELIMITADOR<< usuarios.obtenerPorIndice(indice)->usuario.obtenerVolumenEfectos() << "\n";
     }
 
     archivoSalida.close();
 }
 
-ListaUsuarios& SistemaUsuarios:: obtenerListas(){
+ListaUsuarios& SistemaUsuarios:: obtenerLista(){
     return usuarios;
+}
+
+
+
+Usuario* SistemaUsuarios::obtenerUsuarioActivo(){
+    if (nombreActivo.empty()){
+        return nullptr;
+    }
+
+    NodoUsuario* nodo = usuarios.buscarPorNombre(nombreActivo);
+
+    if (nodo == nullptr){
+        return nullptr;
+    }
+
+    return &nodo->usuario;
 }

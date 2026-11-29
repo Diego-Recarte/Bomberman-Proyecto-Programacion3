@@ -11,9 +11,9 @@
         <file alias="mascorazones">Assets/Items/mascorazones.png</file>
         <file alias="velocidades">Assets/Items/velocidad.png</file>
         <file alias="inicio">Assets/Backgrounds/inicio.jpg</file>
-
         <file alias="reloj">Assets/Partida/reloj.png</file>
-
-
+        <file alias="musica">Assets/musica/corporative.mp3</file>
+        <file alias="portal">Assets/Tiles/portal.png</file>
+        <file alias="altavoz">Assets/Partida/altavoz.png</file>
     </qresource>
 </RCC>

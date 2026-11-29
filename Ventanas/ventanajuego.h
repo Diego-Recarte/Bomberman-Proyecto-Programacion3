@@ -38,7 +38,9 @@ private:
     ControladorJuego* controlador = nullptr;
     QTimer* temporizadorMovimiento = nullptr;
 
-    enum class EstadoPartida { EnCurso, Derrota, Victoria };
+    enum class EstadoPartida { EnCurso,
+                               Derrota,
+                               Victoria };
     EstadoPartida estadoPartida = EstadoPartida::EnCurso;
 
 
@@ -60,8 +62,8 @@ private:
     QGraphicsTextItem* textoTiempo = nullptr;
     QGraphicsPixmapItem* itemReloj = nullptr;
 
-    qreal posicionBaseRelojX = 0.0;
-    qreal posicionBaseRelojY = 0.0;
+    double posicionBaseRelojX = 0.0;
+    double posicionBaseRelojY = 0.0;
 
     void iniciarCronometro(int segundos);
     void detenerCronometro();

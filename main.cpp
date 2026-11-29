@@ -20,12 +20,12 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
 
     SistemaUsuarios sistemaUsuarios;
-    sistemaUsuarios.cargarContactosDesdeArchivo();
+    sistemaUsuarios.cargarUsuariosDesdeArchivo();
 
     VentanaPrincipal ventana(sistemaUsuarios);
     ventana.showMaximized();
 
-    sistemaUsuarios.guardarAgendaEnArchivo();
+    sistemaUsuarios.guardarUsuariosEnArchivo();
 
 
     return app.exec();

@@ -83,9 +83,9 @@ VentanaRanking::VentanaRanking(SistemaUsuarios& sistema,QWidget* padre): QWidget
 
 void VentanaRanking::actualizarRanking()
 {
-    sistemaUsuarios.obtenerListas().ordenarPorPuntaje();
+    sistemaUsuarios.obtenerLista().ordenarPorPuntaje();
 
-    const int cantidad = sistemaUsuarios.obtenerListas().obtenerCantidad();
+    const int cantidad = sistemaUsuarios.obtenerLista().obtenerCantidad();
 
     if (cantidad == 0) {
         etiquetaPrimero->setText("Todavía no hay jugadores registrados");
@@ -93,7 +93,7 @@ void VentanaRanking::actualizarRanking()
         return;
     }
 
-     NodoUsuario* primero = sistemaUsuarios.obtenerListas().obtenerPorIndice(0);
+     NodoUsuario* primero = sistemaUsuarios.obtenerLista().obtenerPorIndice(0);
 
     etiquetaPrimero->setText( QString("1er lugar\n%1\nPuntaje: %2").arg(QString::fromStdString(primero->usuario.obtenerNombre())).arg(primero->usuario.obtenerPuntaje()));
 
@@ -102,7 +102,7 @@ void VentanaRanking::actualizarRanking()
     tablaRanking->setRowCount(filas);
 
     for (int indice = 1; indice < cantidad; ++indice) {
-        NodoUsuario* usuario =sistemaUsuarios.obtenerListas().obtenerPorIndice(indice);
+        NodoUsuario* usuario =sistemaUsuarios.obtenerLista().obtenerPorIndice(indice);
 
         const int fila = indice - 1;
 

@@ -5,7 +5,9 @@
 #include <QWidget>
 
 #include "sistemausuarios.h"
+#include <QThread>
 
+class GestorAudio;
 class QStackedWidget;
 class VentanaMenu;
 class VentanaJuego;
@@ -14,14 +16,19 @@ class VentanaInicioSesion;
 class VentanaRegistro;
 class SistemaUsuarios;
 class VentanaRanking;
+class VentanaAjustes;
 
 
 class VentanaPrincipal : public QWidget
 {
 public:
     explicit VentanaPrincipal(SistemaUsuarios& sistema,QWidget* padre = nullptr);
-
+    ~VentanaPrincipal();
 private:
+
+    QThread* hiloAudio = nullptr;
+    GestorAudio* gestorAudio = nullptr;
+
     VentanaRanking* ranking = nullptr;
     QStackedWidget* pantallas = nullptr;
 
@@ -34,6 +41,7 @@ private:
     VentanaInicioSesion* inicioSesion = nullptr;
 
     VentanaRegistro* registro = nullptr;
+    VentanaAjustes* ajustes = nullptr;
 
     void mostrarRegistro();
 
@@ -41,6 +49,7 @@ private:
     void mostrarInicioSesion();
     void mostrarMenu();
     void mostrarJuego();
+    void mostrarAjustes();
     SistemaUsuarios& sistema;
 
 private slots:
