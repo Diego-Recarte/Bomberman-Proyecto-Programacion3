@@ -23,6 +23,7 @@ public:
     int obtenerVidaActual() const;
     int obtenerVidaMaxima() const;
     int obtenerCantidadEnemigos() const;
+    int agregarEnemigos(int aleatorios, int inteligentes, int fantasmas);
 
 private:
     QGraphicsScene* escena = nullptr;
