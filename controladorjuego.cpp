@@ -73,3 +73,15 @@ int ControladorJuego::obtenerCantidadEnemigos() const
 {
     return enemigos.obtenerCantidad();
 }
+
+int ControladorJuego::agregarEnemigos(int aleatorios, int inteligentes,
+                                      int fantasmas)
+{
+    if (mapa == nullptr || jugador == nullptr) {
+        return 0;
+    }
+    return enemigos.agregarEnemigos(
+        mapa, escena, jugador->obtenerFilaActual(),
+        jugador->obtenerColumnaActual(), aleatorios, inteligentes, fantasmas,
+        tamanoJugador, jugador);
+}

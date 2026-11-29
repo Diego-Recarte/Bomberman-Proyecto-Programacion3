@@ -33,7 +33,7 @@ add_executable(${PROJECT_NAME}
     MapaYCasillas/celda.h MapaYCasillas/celda.cpp
 
     Enemigos/enemigoAleatorio.h Enemigos/enemigoAleatorio.cpp
-    Enemigos/gestorenemigos.h Enemigos/gestorenemigos.cpp
+    Enemigos/gestorenemigos.h Enemigos/gestorenemigos.cpp Enemigos/nodoenemigo.h
     Recursos.qrc
     panelvida.h panelvida.cpp
 

@@ -1,4 +1,5 @@
 #include "gestorenemigos.h"
+#include "nodoenemigo.h"
 
 #include "enemigoAleatorio.h"
 #include "../MapaYCasillas/mapa.h"
@@ -10,10 +11,13 @@
 
 GestorEnemigos::~GestorEnemigos()
 {
-    for (int i = 0; i < cantidadEnemigos; ++i) {
-        delete enemigos[i];
+    while (primerosEnemigos != nullptr) {
+        NodoEnemigo* eliminado = primerosEnemigos;
+        primerosEnemigos = primerosEnemigos->siguiente;
+        delete eliminado->enemigo;
+        delete eliminado;
     }
-    delete[] enemigos;
+    ultimosEnemigos = nullptr;
 
     while (primerosImpactos != nullptr) {
         NodoImpactoExplosion* eliminado = primerosImpactos;
@@ -25,97 +29,127 @@ GestorEnemigos::~GestorEnemigos()
 void GestorEnemigos::crearEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador,
                                    int cantidad,  int tamJugador)
 {
-    if (mapa == nullptr || escena == nullptr || cantidad <= 0 || enemigos != nullptr) {
-        return;
-    }
-
-    capacidad = cantidad;
-    enemigos = new Enemigo*[capacidad]{};
-
-    for (int fila = mapa->obtenerFilas() - 2;
-         fila >= 1 && cantidadEnemigos < capacidad; --fila) {
-        for (int columna = mapa->obtenerColumnas() - 2;
-             columna >= 1 && cantidadEnemigos < capacidad; --columna) {
-            if ((fila == filaJugador && columna == columnaJugador) ||
-                mapa->esObstaculo(fila, columna)) {
-                continue;
-            }
-
-            enemigos[cantidadEnemigos++] = new Enemigo(mapa, escena, fila, columna, tamJugador );
-        }
-    }
+    agregarEnemigos(mapa, escena, filaJugador, columnaJugador, cantidad, tamJugador);
 }
 void GestorEnemigos::crearEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador,
                                    int aleatorio,int inteligente, int tamJugador, Jugador* jugador)
 {
-    if (mapa == nullptr || escena == nullptr || jugador == nullptr ||
-        aleatorio + inteligente <= 0 || enemigos != nullptr) {
-        return;
-    }
-
-    capacidad = aleatorio + inteligente;
-    enemigos = new Enemigo*[capacidad]{};
-    for (int fila = mapa->obtenerFilas() - 2;
-         fila >= 1 && cantidadEnemigos < capacidad; --fila) {
-        for (int columna = mapa->obtenerColumnas() - 2;
-             columna >= 1 && cantidadEnemigos < capacidad; --columna) {
-            if ((fila == filaJugador && columna == columnaJugador) ||
-                mapa->esObstaculo(fila, columna)) {
-                continue;
-            }
-            if(cantidadEnemigos < aleatorio){
-                enemigos[cantidadEnemigos++] = new Enemigo(mapa, escena, fila, columna, tamJugador );
-            }
-            else{
-                enemigos[cantidadEnemigos++] = new EnemigoPersecutor(
-                    mapa, escena, fila, columna, tamJugador, jugador);
-            }
-        }
-    }
-
+    agregarEnemigos(mapa, escena, filaJugador, columnaJugador, aleatorio,
+                    inteligente, tamJugador, jugador);
 }
 void GestorEnemigos::crearEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador,
                                    int aleatorio,int inteligente,int fantasma, int tamJugador, Jugador* jugador)
 {
-    if (mapa == nullptr || escena == nullptr || jugador == nullptr ||
-        aleatorio + inteligente + fantasma<= 0 || enemigos != nullptr) {
-        return;
+    agregarEnemigos(mapa, escena, filaJugador, columnaJugador, aleatorio,
+                    inteligente, fantasma, tamJugador, jugador);
+}
+
+int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
+                                    int filaJugador, int columnaJugador,
+                                    int cantidad, int tamJugador)
+{
+    if (mapa == nullptr || escena == nullptr || cantidad <= 0) {
+        return 0;
     }
 
-    capacidad = aleatorio + inteligente + fantasma;
-    enemigos = new Enemigo*[capacidad]{};
+    int agregados = 0;
     for (int fila = mapa->obtenerFilas() - 2;
-         fila >= 1 && cantidadEnemigos < capacidad; --fila) {
+         fila >= 1 && agregados < cantidad; --fila) {
         for (int columna = mapa->obtenerColumnas() - 2;
-             columna >= 1 && cantidadEnemigos < capacidad; --columna) {
-            if ((fila == filaJugador && columna == columnaJugador) ||
-                mapa->esObstaculo(fila, columna)) {
+             columna >= 1 && agregados < cantidad; --columna) {
+            if (!casillaDisponible(mapa, fila, columna, filaJugador, columnaJugador)) {
                 continue;
             }
-            if (0<aleatorio){
-                enemigos[cantidadEnemigos++] = new Enemigo(mapa, escena, fila, columna, tamJugador );
-                aleatorio--;
-            }else if(0 < fantasma){
-                enemigos[cantidadEnemigos++] = new class fantasma(mapa, escena, fila, columna, tamJugador );
-                fantasma--;
-            }
-            else{
-                enemigos[cantidadEnemigos++] = new EnemigoPersecutor(
-                    mapa, escena, fila, columna, tamJugador, jugador);
-            }
+            insertarEnemigo(new Enemigo(mapa, escena, fila, columna, tamJugador));
+            ++agregados;
         }
     }
+    return agregados;
+}
 
+int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
+                                    int filaJugador, int columnaJugador,
+                                    int aleatorio, int inteligente,
+                                    int tamJugador, Jugador* jugador)
+{
+    if (mapa == nullptr || escena == nullptr || jugador == nullptr ||
+        aleatorio < 0 || inteligente < 0 || aleatorio + inteligente <= 0) {
+        return 0;
+    }
+
+    int agregados = 0;
+    for (int fila = mapa->obtenerFilas() - 2;
+         fila >= 1 && agregados < aleatorio + inteligente; --fila) {
+        for (int columna = mapa->obtenerColumnas() - 2;
+             columna >= 1 && agregados < aleatorio + inteligente; --columna) {
+            if (!casillaDisponible(mapa, fila, columna, filaJugador, columnaJugador)) {
+                continue;
+            }
+            Enemigo* enemigo = agregados < aleatorio
+                ? static_cast<Enemigo*>(new Enemigo(mapa, escena, fila, columna, tamJugador))
+                : static_cast<Enemigo*>(new EnemigoPersecutor(
+                      mapa, escena, fila, columna, tamJugador, jugador));
+            insertarEnemigo(enemigo);
+            ++agregados;
+        }
+    }
+    return agregados;
+}
+
+int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
+                                    int filaJugador, int columnaJugador,
+                                    int aleatorio, int inteligente,
+                                    int cantidadFantasmas, int tamJugador,
+                                    Jugador* jugador)
+{
+    if (mapa == nullptr || escena == nullptr || jugador == nullptr ||
+        aleatorio < 0 || inteligente < 0 || cantidadFantasmas < 0 ||
+        aleatorio + inteligente + cantidadFantasmas <= 0) {
+        return 0;
+    }
+
+    int agregados = 0;
+    const int cantidadSolicitada = aleatorio + inteligente + cantidadFantasmas;
+    for (int fila = mapa->obtenerFilas() - 2;
+         fila >= 1 && agregados < cantidadSolicitada; --fila) {
+        for (int columna = mapa->obtenerColumnas() - 2;
+             columna >= 1 && agregados < cantidadSolicitada; --columna) {
+            if (!casillaDisponible(mapa, fila, columna, filaJugador, columnaJugador)) {
+                continue;
+            }
+
+            Enemigo* enemigo = nullptr;
+            if (aleatorio > 0) {
+                enemigo = new Enemigo(mapa, escena, fila, columna, tamJugador);
+                --aleatorio;
+            } else if (cantidadFantasmas > 0) {
+                enemigo = new fantasma(mapa, escena, fila, columna, tamJugador);
+                --cantidadFantasmas;
+            } else {
+                enemigo = new EnemigoPersecutor(mapa, escena, fila, columna,
+                                                tamJugador, jugador);
+                --inteligente;
+            }
+            insertarEnemigo(enemigo);
+            ++agregados;
+        }
+    }
+    return agregados;
 }
 void GestorEnemigos::actualizar(int milisegundos, Jugador* jugador,
                                 const ColaBomba* bombas)
 {
-    for (int i = 0; i < cantidadEnemigos;) {
-        enemigos[i]->actualizar(milisegundos, jugador, bombas);
-        if (!enemigos[i]->estaVivo()) {
-            eliminarEnemigo(i);
+    NodoEnemigo* anterior = nullptr;
+    NodoEnemigo* actual = primerosEnemigos;
+    while (actual != nullptr) {
+        actual->enemigo->actualizar(milisegundos, jugador, bombas);
+        if (!actual->enemigo->estaVivo()) {
+            NodoEnemigo* siguiente = actual->siguiente;
+            eliminarEnemigo(anterior, actual);
+            actual = siguiente;
         } else {
-            ++i;
+            anterior = actual;
+            actual = actual->siguiente;
         }
     }
 }
@@ -123,8 +157,10 @@ void GestorEnemigos::actualizar(int milisegundos, Jugador* jugador,
 void GestorEnemigos::recibirExplosionEnCasilla(
     int fila, int columna, int identificadorExplosion)
 {
-    for (int i = 0; i < cantidadEnemigos;) {
-        Enemigo* enemigo = enemigos[i];
+    NodoEnemigo* anterior = nullptr;
+    NodoEnemigo* actual = primerosEnemigos;
+    while (actual != nullptr) {
+        Enemigo* enemigo = actual->enemigo;
         if (enemigo->estaEnCasilla(fila, columna) &&
             !yaRecibioExplosion(enemigo, identificadorExplosion)) {
             registrarImpacto(enemigo, identificadorExplosion);
@@ -132,9 +168,12 @@ void GestorEnemigos::recibirExplosionEnCasilla(
         }
 
         if (!enemigo->estaVivo()) {
-            eliminarEnemigo(i);
+            NodoEnemigo* siguiente = actual->siguiente;
+            eliminarEnemigo(anterior, actual);
+            actual = siguiente;
         } else {
-            ++i;
+            anterior = actual;
+            actual = actual->siguiente;
         }
     }
 }
@@ -207,16 +246,58 @@ int GestorEnemigos::obtenerCantidad() const
     return cantidadEnemigos;
 }
 
-void GestorEnemigos::eliminarEnemigo(int indice)
+bool GestorEnemigos::casillaDisponible(Mapa* mapa, int fila, int columna,
+                                       int filaJugador, int columnaJugador) const
 {
-    if (indice < 0 || indice >= cantidadEnemigos) {
-        return;
+    const bool estaEnOrilla = fila == 1 || fila == mapa->obtenerFilas() - 2 ||
+                              columna == 1 ||
+                              columna == mapa->obtenerColumnas() - 2;
+    if (!estaEnOrilla || fila == filaJugador || columna == columnaJugador ||
+        mapa->esObstaculo(fila, columna)) {
+        return false;
     }
 
-    eliminarImpactosDelEnemigo(enemigos[indice]);
-    delete enemigos[indice];
-    for (int i = indice; i + 1 < cantidadEnemigos; ++i) {
-        enemigos[i] = enemigos[i + 1];
+    for (NodoEnemigo* actual = primerosEnemigos;
+         actual != nullptr; actual = actual->siguiente) {
+        if (actual->enemigo->estaEnCasilla(fila, columna)) {
+            return false;
+        }
     }
-    enemigos[--cantidadEnemigos] = nullptr;
+    return true;
+}
+
+void GestorEnemigos::insertarEnemigo(Enemigo* enemigo)
+{
+    if (enemigo == nullptr) {
+        return;
+    }
+    NodoEnemigo* nuevo = new NodoEnemigo(enemigo);
+    if (primerosEnemigos == nullptr) {
+        primerosEnemigos = nuevo;
+        ultimosEnemigos = nuevo;
+    } else {
+        ultimosEnemigos->siguiente = nuevo;
+        ultimosEnemigos = nuevo;
+    }
+    ++cantidadEnemigos;
+}
+
+void GestorEnemigos::eliminarEnemigo(NodoEnemigo* anterior,
+                                     NodoEnemigo* enemigo)
+{
+    if (enemigo == nullptr) {
+        return;
+    }
+    if (anterior == nullptr) {
+        primerosEnemigos = enemigo->siguiente;
+    } else {
+        anterior->siguiente = enemigo->siguiente;
+    }
+    if (ultimosEnemigos == enemigo) {
+        ultimosEnemigos = anterior;
+    }
+    eliminarImpactosDelEnemigo(enemigo->enemigo);
+    delete enemigo->enemigo;
+    delete enemigo;
+    --cantidadEnemigos;
 }
