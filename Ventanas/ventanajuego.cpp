@@ -7,7 +7,9 @@
 #include <QPixmap>
 #include "panelvida.h"
 #include <QGraphicsPixmapItem>
-
+#include <QPushButton>
+#include <QIcon>
+#include <QResizeEvent>
 
 VentanaJuego::VentanaJuego(){
     setWindowTitle("Bomberman - Mi primera ventana");
@@ -44,13 +46,35 @@ VentanaJuego::VentanaJuego(){
     connect(temporizadorMovimiento, &QTimer::timeout,this, &VentanaJuego::actualizarPartida);
     temporizadorMovimiento->start(16);
 
+    btnAjustes = new QPushButton(this);
+    btnAjustes->setIcon(QIcon(":/altavoz"));
+    btnAjustes->setIconSize(QSize(60, 60));
+    btnAjustes->setFixedSize(70, 70);
+    btnAjustes->setCursor(Qt::PointingHandCursor);
+    btnAjustes->setToolTip("Ajustes de audio");
+    btnAjustes->setFlat(true);
+    btnAjustes->setFocusPolicy(Qt::NoFocus);
+    btnAjustes->setStyleSheet(
+        "QPushButton {"
+        "   background-color: transparent;"
+        "   border: none;"
+        "}"
+        "QPushButton:hover {"
+        "   background-color: rgba(255, 255, 255, 40);"
+        "   border-radius: 35px;"
+        "}"
+        );
+    btnAjustes->raise();
+
+    connect(btnAjustes, &QPushButton::clicked, this, &VentanaJuego::ajustesSolicitados);
+
+
     setFocusPolicy(Qt::StrongFocus);
     showFullScreen();
     setFocus();
 }
 
-VentanaJuego::~VentanaJuego()
-{
+VentanaJuego::~VentanaJuego(){
     if (temporizadorMovimiento != nullptr) {
         temporizadorMovimiento->stop();
     }
@@ -64,8 +88,7 @@ VentanaJuego::~VentanaJuego()
     }
 }
 
-void VentanaJuego::keyPressEvent(QKeyEvent* evento)
-{
+void VentanaJuego::keyPressEvent(QKeyEvent* evento){
     if (evento == nullptr) {
         return;
     }
@@ -136,14 +159,21 @@ void VentanaJuego::crearInterfaz()
 
     actualizarInterfazVida();
 }
-
-void VentanaJuego::actualizarPartida()
-{
+void VentanaJuego::actualizarPartida(){
     if (estadoPartida != EstadoPartida::EnCurso) {
         return;
     }
     if (controlador != nullptr) {
         controlador->actualizar(16);
+
+        if (controlador->consumirSonidoBombaColocada()) {
+            emit solicitudEfecto("sonarPonerBomba");
+        }
+
+        const int explosiones = controlador->consumirExplosionesPendientes();
+        for (int i = 0; i < explosiones; ++i) {
+            emit solicitudEfecto("sonarExplosion");
+        }
     }
     actualizarInterfazVida();
     if (controlador == nullptr || controlador->obtenerVidaActual() <= 0) {
@@ -151,8 +181,35 @@ void VentanaJuego::actualizarPartida()
     } else if (controlador->obtenerCantidadEnemigos() == 0) {
         finalizarPartida(true);
     }
-}
 
+    if (controlador->consumirSonidoItemAlcance()) {
+        emit solicitudEfecto("itemAlcance");
+    }
+    if (controlador->consumirSonidoItemBomba()) {
+        emit solicitudEfecto("sonarMasBombas");
+    }
+    if (controlador->consumirSonidoItemVelocidad()) {
+        emit solicitudEfecto("sonarVelocidad");
+    }
+    if (controlador->consumirSonidoItemCura()) {
+        emit solicitudEfecto("sonarCurar");
+    }
+    if (controlador->consumirSonidoItemMasVida()) {
+        emit solicitudEfecto("sonarMasVida");
+    }
+    if (controlador->consumirSonidoPortal()) {
+        emit solicitudEfecto("sonarPortal");
+    }
+    if (controlador->consumirSonidoDano()) {
+        qDebug() << "2: emit sonarDano";
+        emit solicitudEfecto("sonarDano");
+    }
+    if (controlador->consumirSonidoCaja()) {
+        emit solicitudEfecto("sonarCaja");
+    }
+
+
+}
 void VentanaJuego::actualizarInterfazVida(){
     if (controlador == nullptr)
     {
@@ -174,6 +231,15 @@ void VentanaJuego::finalizarPartida(bool victoria){
     }
 
     estadoPartida = victoria? EstadoPartida::Victoria: EstadoPartida::Derrota;
+    if (controlador != nullptr) {
+        if (victoria) {
+            controlador->mostrarVictoriaJugador();
+        } else {
+            controlador->mostrarMuerteJugador();
+        }
+    }
+
+    emit solicitudEfecto(victoria ? "victoria" : "derrota");
 
     if (temporizadorMovimiento != nullptr) {
         temporizadorMovimiento->stop();
@@ -186,7 +252,6 @@ void VentanaJuego::finalizarPartida(bool victoria){
         textoResultado->setVisible(true);
     }
 }
-
 
 void VentanaJuego::iniciarCronometro(int segundos){
     tiempoRestante = segundos;
@@ -225,4 +290,49 @@ void VentanaJuego::actualizarTiempo(){
         detenerCronometro();
         finalizarPartida(false);
     }
+}
+
+
+void VentanaJuego::resizeEvent(QResizeEvent* evento){
+    QGraphicsView::resizeEvent(evento);
+
+    if (btnAjustes != nullptr) {
+        btnAjustes->move(width() - btnAjustes->width() - 20, 20);
+    }
+}
+
+void VentanaJuego::pausar(){
+    if (pausado || estadoPartida != EstadoPartida::EnCurso) {
+        return;
+    }
+
+    pausado = true;
+
+    if (temporizadorMovimiento != nullptr) {
+        temporizadorMovimiento->stop();
+    }
+
+    if (temporizadorNivel != nullptr) {
+        temporizadorNivel->stop();
+    }
+}
+
+void VentanaJuego::reanudar(){
+    if (!pausado) {
+        return;
+    }
+
+    pausado = false;
+
+    if (estadoPartida != EstadoPartida::EnCurso) {
+        return;
+    }
+
+    if (temporizadorMovimiento != nullptr && temporizadorNivel != nullptr) {
+        temporizadorMovimiento->start(16);
+         temporizadorNivel->start(1000);
+    }
+
+
+    setFocus();
 }

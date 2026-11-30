@@ -174,3 +174,14 @@ bool ColaBomba:: bloqueaMovimiento(double x,double y,double ancho,double alto,do
 
     return false;
 }
+
+
+
+void ColaBomba::avanzarTiempo(int milisegundos)
+{
+    NodoBomba* actual = primero;
+    while (actual != nullptr) {
+        actual->bomba.avanzar(milisegundos);
+        actual = actual->siguiente;
+    }
+}

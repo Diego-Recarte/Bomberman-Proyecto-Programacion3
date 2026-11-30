@@ -7,6 +7,9 @@
 #include <QKeyEvent>
 #include <QTimer>
 
+
+class QPushButton;
+class QResizeEvent;
 class ControladorJuego;
 class QGraphicsTextItem;
 class QGraphicsPixmapItem;
@@ -15,13 +18,24 @@ class PanelVida;
 
 class VentanaJuego : public QGraphicsView
 {
+
+    Q_OBJECT
 public:
     VentanaJuego();
     ~VentanaJuego() override;
 
+    void pausar();
+    void reanudar();
+
+
+
 protected:
     void keyPressEvent(QKeyEvent* evento) override;
     void keyReleaseEvent(QKeyEvent* evento) override;
+    void resizeEvent(QResizeEvent* evento) override;
+signals:
+    void ajustesSolicitados();
+    void solicitudEfecto(const QString& nombre);
 
 
 
@@ -40,7 +54,8 @@ private:
 
     enum class EstadoPartida { EnCurso,
                                Derrota,
-                               Victoria };
+                               Victoria
+    };
     EstadoPartida estadoPartida = EstadoPartida::EnCurso;
 
 
@@ -67,6 +82,11 @@ private:
 
     void iniciarCronometro(int segundos);
     void detenerCronometro();
+
+
+
+    QPushButton* btnAjustes = nullptr;
+    bool pausado = false;
 
 };
 

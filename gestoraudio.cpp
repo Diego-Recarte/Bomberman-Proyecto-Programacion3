@@ -1,26 +1,122 @@
 #include "gestoraudio.h"
+#include <QUrl>
+#include <QMetaObject>
+#include <QDebug>
+
 
 GestorAudio::GestorAudio(QObject* padre): QObject(padre){
-    reproductorMusica = new QMediaPlayer(this);
-    salidaMusica = new QAudioOutput(this);
-
-    reproductorMusica->setAudioOutput(salidaMusica);
-
-    salidaMusica->setVolume(volumenMusica);
-
-    efectoExplosion = new QSoundEffect(this);
-    efectoExplosion->setSource(QUrl("qrc:/explosion.wav"));
-    efectoExplosion->setVolume(volumenEfectos);
-
-    efectoBoton = new QSoundEffect(this);
-    efectoBoton->setSource(QUrl("qrc:/boton.wav"));
-    efectoBoton->setVolume(volumenEfectos);
-
-    emit audioListo();
 }
 
 GestorAudio::~GestorAudio(){
-    detenerMusica();
+    if (reproductorMusica != nullptr) {
+        reproductorMusica->stop();
+    }
+}
+
+void GestorAudio::inicializar(){
+    reproductorMusica = new QMediaPlayer(this);
+    salidaMusica = new QAudioOutput(this);
+    reproductorMusica->setAudioOutput(salidaMusica);
+    salidaMusica->setVolume(volumenMusica);
+
+    prepararEfectos();
+    emit audioListo();
+}
+
+QSoundEffect* GestorAudio::crearEfecto(const QString& ruta){
+    QSoundEffect* efecto = new QSoundEffect(this);
+    efecto->setSource(QUrl(ruta));
+    efecto->setVolume(volumenEfectos);
+
+    return efecto;
+}
+
+void GestorAudio::crearGrupo(QSoundEffect** grupo, const QString& ruta){
+    for (int i = 0; i < 4; ++i) {
+        grupo[i] = crearEfecto(ruta);
+    }
+}
+
+void GestorAudio::reproducirGrupo(QSoundEffect** grupo, int& indice){
+    if (grupo[indice] == nullptr) {
+        return;
+    }
+    grupo[indice]->play();
+    indice = (indice + 1) % 4;
+}
+
+void GestorAudio::prepararEfectos(){
+    crearGrupo(grupoPonerBomba, "qrc:/sonidobomba");
+    crearGrupo(grupoExplosion, "qrc:/sonidoexplosion");
+    crearGrupo(grupoDano, "qrc:/sonidodano");
+    crearGrupo(grupoEliminar, "qrc:/sonidoeliminar");
+
+    efectoBoton = crearEfecto("qrc:/boton.wav");
+    efectoCura = crearEfecto("qrc:/sonidocura");
+    efectoPortal = crearEfecto("qrc:/sonidoportal");
+    efectoCaja = crearEfecto("qrc:/sonidocaja");
+
+    efectoMasVida = crearEfecto("qrc:/sonidomasvidas");
+     efectoMasBombas =  crearEfecto("qrc:/sonidomasbombas");
+     efectoVelocidad = crearEfecto("qrc:/sonidomasvelocidad");
+
+}
+
+void GestorAudio::sonarPonerBomba(){
+    reproducirGrupo(grupoPonerBomba, indicePonerBomba);
+}
+
+void GestorAudio::sonarExplosion(){
+    reproducirGrupo(grupoExplosion, indiceExplosion);
+}
+
+void GestorAudio::sonarDano(){
+    qDebug() << "3: sonarDano ejecutado";
+    reproducirGrupo(grupoDano, indiceDano);
+}
+
+void GestorAudio::sonarEliminar(){
+    reproducirGrupo(grupoEliminar, indiceEliminar);
+}
+
+void GestorAudio::sonarCurar(){
+    if (efectoCura != nullptr) {
+        efectoCura->play();
+    }
+}
+
+void GestorAudio::sonarPortal(){
+    if (efectoPortal != nullptr) {
+        efectoPortal->play();
+    }
+}
+
+
+void GestorAudio::sonarCaja(){
+    if (efectoCaja != nullptr) {
+        efectoCaja->play();
+    }
+}
+
+void GestorAudio::sonarVelocidad(){
+    if (efectoVelocidad != nullptr) {
+        efectoVelocidad->play();
+    }
+}
+void GestorAudio::sonarMasVida(){
+    if (efectoMasVida != nullptr) {
+        efectoMasVida->play();
+    }
+}
+void GestorAudio::sonarMasBombas(){
+    if (efectoMasBombas != nullptr) {
+        efectoMasBombas->play();
+    }
+}
+
+
+void GestorAudio::reproducirEfecto(const QString& nombre){
+    QMetaObject::invokeMethod(this, nombre.toUtf8().constData());
 }
 
 void GestorAudio::reproducirMusica(const QString& ruta){
@@ -33,65 +129,55 @@ void GestorAudio::reproducirMusica(const QString& ruta){
 }
 
 void GestorAudio::pausarMusica(){
-    reproductorMusica->pause();
+    if (reproductorMusica != nullptr) {
+        reproductorMusica->pause();
+    }
 }
 
 void GestorAudio::reanudarMusica(){
-    reproductorMusica->play();
+    if (reproductorMusica != nullptr) {
+        reproductorMusica->play();
+    }
 }
 
 void GestorAudio::detenerMusica(){
-    reproductorMusica->stop();
+    if (reproductorMusica != nullptr) {
+        reproductorMusica->stop();
+    }
 }
 
 void GestorAudio::cambiarVolumenMusica(float volumen){
-    if (reproductorMusica == nullptr) {
-        return;
-    }
     volumenMusica = volumen;
-
     if (salidaMusica != nullptr) {
         salidaMusica->setVolume(volumenMusica);
     }
 }
 
+void GestorAudio::aplicarVolumenEfectos(){
+    for (int i = 0; i < 4; ++i) {
+        if (grupoPonerBomba[i] != nullptr){
+            grupoPonerBomba[i]->setVolume(volumenEfectos);
+        }
+        if (grupoExplosion[i] != nullptr){
+            grupoExplosion[i]->setVolume(volumenEfectos);
+        }
+        if (grupoDano[i] != nullptr){
+                grupoDano[i]->setVolume(volumenEfectos);
+        }
+        if (grupoEliminar[i] != nullptr){
+            grupoEliminar[i]->setVolume(volumenEfectos);
+        }
+    }
+
+    QSoundEffect* simples[4] = {efectoBoton, efectoCura, efectoPortal, efectoCaja};
+    for (int i = 0; i < 4; ++i) {
+        if (simples[i] != nullptr) {
+            simples[i]->setVolume(volumenEfectos);
+        }
+    }
+}
+
 void GestorAudio::cambiarVolumenEfectos(float volumen){
-    if (reproductorMusica == nullptr) {
-        return;
-    }
     volumenEfectos = volumen;
-
-    if (efectoExplosion != nullptr) {
-        efectoExplosion->setVolume(volumenEfectos);
-    }
-
-    if (efectoBoton != nullptr) {
-        efectoBoton->setVolume(volumenEfectos);
-    }
-}
-
-void GestorAudio::reproducirEfecto(const QString& nombre){
-    if (nombre == "explosion") {
-        efectoExplosion->play();
-    } else if (nombre == "boton") {
-        efectoBoton->play();
-    }
-}
-
-void GestorAudio::inicializar(){
-    reproductorMusica = new QMediaPlayer(this);
-    salidaMusica = new QAudioOutput(this);
-
-    reproductorMusica->setAudioOutput(salidaMusica);
-    salidaMusica->setVolume(volumenMusica);
-
-    efectoExplosion = new QSoundEffect(this);
-    efectoExplosion->setSource(QUrl("qrc:/explosion.wav"));
-    efectoExplosion->setVolume(volumenEfectos);
-
-    efectoBoton = new QSoundEffect(this);
-    efectoBoton->setSource(QUrl("qrc:/boton.wav"));
-    efectoBoton->setVolume(volumenEfectos);
-
-    emit audioListo();
+    aplicarVolumenEfectos();
 }

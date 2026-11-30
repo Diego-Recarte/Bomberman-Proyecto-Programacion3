@@ -5,7 +5,9 @@ Jugador::Jugador(int x, int y, int tamanio, int velocidadInicial, Mapa* mapa): m
 {
     figura = new QGraphicsRectItem(0, 0, tamanio, tamanio);
     figura->setPos(x, y);
-    figura->setBrush(QBrush(Qt::white));
+    figura->setZValue(1);
+    figura->setBrush(Qt::NoBrush);
+    figura->setPen(Qt::NoPen);
     direccion = Direccion::Null;
     tamanioJugador = tamanio;
 

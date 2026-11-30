@@ -56,6 +56,7 @@ add_executable(${PROJECT_NAME}
     nivel.h nivel.cpp
     gestoraudio.h gestoraudio.cpp
     ventanaajustes.h ventanaajustes.cpp
+    animadorjugador.h animadorjugador.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

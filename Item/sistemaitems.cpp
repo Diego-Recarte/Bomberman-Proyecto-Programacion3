@@ -24,10 +24,73 @@ void SistemaItems::actualizar()
 
     Celda* celda = mapa->obtenerCelda(fila, columna);
 
-    if (celda == nullptr ||!celda->isItemDisponible() ||celda->obtenerItem() == TipoItem::Portal) {
+    if (celda == nullptr || !celda->isItemDisponible()) {
+        jugadorSobrePortal = false;
         return;
     }
 
-    jugador->recogerItem(celda->obtenerItem());
+    const TipoItem item = celda->obtenerItem();
+
+    if (item == TipoItem::Portal) {
+        if (!jugadorSobrePortal) {
+            sonidoPortalPendiente = true;
+            jugadorSobrePortal = true;
+        }
+        return;
+    }
+
+    jugadorSobrePortal = false;
+
+    jugador->recogerItem(item);
     celda->consumirItem();
+
+    switch (item) {
+    case TipoItem::Alcance:
+
+        break;
+    case TipoItem::BombaExtra:
+        sonidoBombaPendiente = true;
+        break;
+    case TipoItem::Velocidad:
+        sonidoVelocidadPendiente = true;
+        break;
+    case TipoItem::cura:
+        sonidoCuraPendiente = true;
+        break;
+    case TipoItem::masVida:
+        sonidoMasVidaPendiente = true;
+        break;
+    default:
+        break;
+    }
+}
+
+bool SistemaItems::consumirSonidoItemBomba(){
+    const bool resultado = sonidoBombaPendiente;
+    sonidoBombaPendiente = false;
+    return resultado;
+}
+
+bool SistemaItems::consumirSonidoItemVelocidad(){
+    const bool resultado = sonidoVelocidadPendiente;
+    sonidoVelocidadPendiente = false;
+    return resultado;
+}
+
+bool SistemaItems::consumirSonidoItemCura(){
+    const bool resultado = sonidoCuraPendiente;
+    sonidoCuraPendiente = false;
+    return resultado;
+}
+
+bool SistemaItems::consumirSonidoItemMasVida(){
+    const bool resultado = sonidoMasVidaPendiente;
+    sonidoMasVidaPendiente = false;
+    return resultado;
+}
+
+bool SistemaItems::consumirSonidoPortal(){
+    const bool resultado = sonidoPortalPendiente;
+    sonidoPortalPendiente = false;
+    return resultado;
 }

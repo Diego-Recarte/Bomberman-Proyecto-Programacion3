@@ -2,6 +2,7 @@
 #define VENTANAAJUSTES_H
 
 #include <QWidget>
+#include <QSoundEffect>
 
 class Boton;
 class QSlider;
@@ -22,6 +23,9 @@ signals:
     void volumenEfectosCambiado(int volumen);
     void volverSolicitado();
 
+
+
+
 private:
     SistemaUsuarios& sistemaUsuarios;
 
@@ -29,6 +33,8 @@ private:
     QSlider* sliderEfectos = nullptr;
     QLabel* etiquetaMusica = nullptr;
     QLabel* etiquetaEfectos = nullptr;
+
+
     Boton* btnVolver = nullptr;
 
     void cambiarMusica(int volumen);
@@ -37,3 +43,7 @@ private:
 };
 
 #endif // VENTANAAJUSTES_H
+
+
+
+

@@ -52,6 +52,15 @@ private:
     void mostrarAjustes();
     SistemaUsuarios& sistema;
 
+
+    bool ajustesDesdeJuego = false;
+    void mostrarAjustesDesdeJuego();
+    void volverDeAjustes();
+
+    QString musicaActual;
+    void cambiarMusica(const QString& ruta);
+    void reproducirEfecto(const QString& nombre);
+
 private slots:
     void mostrarRanking();
 };

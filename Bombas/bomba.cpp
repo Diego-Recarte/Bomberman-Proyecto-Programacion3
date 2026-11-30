@@ -1,11 +1,10 @@
 #include "bomba.h"
-#include<iostream>
+
 Bomba:: Bomba(int filaInicial, int columnaInicial, int duracionInicialMs, int alcanceInicial){
 
     fila = filaInicial;
     columna = columnaInicial;
     tiempo = duracionInicialMs;
-    reloj.start();
     alcance=alcanceInicial;
 
 }
@@ -28,14 +27,57 @@ void Bomba::dibujar(QGraphicsScene* escena, int tamanoCelda, int tamanioJugador)
         return;
     }
 
-    forma = escena->addRect(0, 0,   tamanioJugador,  tamanioJugador);
-    forma->setBrush(QBrush(Qt::black));
+    forma = escena->addRect(0, 0, tamanioJugador, tamanioJugador);
     forma->setPos(columna, fila);
+
+    tamanoVisual = tamanioJugador * 2;
+
+    const QPixmap prueba = obtenerCuadro(0);
+    if (prueba.isNull()) {
+        forma->setBrush(QBrush(Qt::black));
+        return;
+    }
+
+    forma->setBrush(Qt::NoBrush);
+    forma->setPen(Qt::NoPen);
+
+    sprite = new QGraphicsPixmapItem(forma);
+    sprite->setPixmap(prueba);
+    sprite->setPos(-5, -30);
+    sprite->setZValue(-3);
 }
 
-bool Bomba::tiempoCumplido()const{
+QPixmap Bomba::obtenerCuadro(int indice) const{
+    static const QPixmap hoja(":/bomba");
+    if (hoja.isNull() || tamanoVisual <= 0) {
+        return QPixmap();
+    }
 
-    return reloj.elapsed()>=tiempo; //Qelapsedtimer
+    const int ancho = hoja.width() / cuadrosBomba;
+    return hoja.copy(indice * ancho, 0, ancho, hoja.height()) .scaled(tamanoVisual, tamanoVisual, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+}
+
+
+
+bool Bomba::tiempoCumplido() const{
+    return transcurridoMs >= tiempo;
+}
+
+void Bomba::avanzar(int milisegundos){
+    transcurridoMs += milisegundos;
+    actualizarAnimacion();
+}
+
+void Bomba::actualizarAnimacion(){
+    if (sprite == nullptr) {
+        return;
+    }
+
+    const int indice = (transcurridoMs / msPorCuadro) % cuadrosBomba;
+    if (indice != cuadroActual) {
+        cuadroActual = indice;
+        sprite->setPixmap(obtenerCuadro(indice));
+    }
 }
 
 int Bomba::obtenerX() const

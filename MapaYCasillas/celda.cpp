@@ -2,8 +2,7 @@
 #include <iostream>
 #include <QPixmap>
 
-Celda::Celda()
-{
+Celda::Celda(){
     tipo = Tipo::vacio;
     resistencia = 0;
     item = TipoItem::Ninguno;
@@ -164,7 +163,7 @@ void Celda::dibujar(QGraphicsScene* escena,int x,int y,int tamanoCelda,int taman
             break;
         }
         case TipoItem::Velocidad:{
-            static const QPixmap imagenPared(":/velocidad");
+            static const QPixmap imagenPared(":/velocidades");
             if (imagenPared.isNull()){
                 relleno = QBrush(Qt::darkGray);
             }else{

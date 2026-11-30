@@ -7,6 +7,8 @@
 #include "controladorjugador.h"
 #include "sistemaitems.h"
 #include "sistemabombas.h"
+#include "animadorjugador.h"
+
 
 class QGraphicsScene;
 class QKeyEvent;
@@ -24,6 +26,18 @@ public:
     int obtenerVidaMaxima() const;
     int obtenerCantidadEnemigos() const;
     int agregarEnemigos(int aleatorios, int inteligentes, int fantasmas);
+    bool consumirSonidoBombaColocada();
+    int consumirExplosionesPendientes();
+    bool consumirSonidoItemAlcance();
+    bool consumirSonidoItemBomba();
+    bool consumirSonidoItemVelocidad();
+    bool consumirSonidoItemCura();
+    bool consumirSonidoItemMasVida();
+    bool consumirSonidoPortal();
+    bool consumirSonidoDano();
+    bool consumirSonidoCaja();
+    void mostrarMuerteJugador();
+    void mostrarVictoriaJugador();
 
 private:
     QGraphicsScene* escena = nullptr;
@@ -34,6 +48,9 @@ private:
     SistemaItems sistemaItems;
     SistemaBombas sistemaBombas;
     const int tamanoJugador = 30;
+    AnimadorJugador animador;
+
+
 };
 
 #endif // CONTROLADORJUEGO_H

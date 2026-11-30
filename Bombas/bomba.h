@@ -3,7 +3,8 @@
 
 #include <QGraphicsScene>
 #include <QGraphicsRectItem>
-#include <QElapsedTimer>
+#include <QGraphicsPixmapItem>
+#include <QPixmap>
 
 class Bomba{
 public:
@@ -24,14 +25,26 @@ public:
     void cambiarAlcance( int i);
     int obtenerAlcance() const;
     bool seSuperponeCon(double x,double y,double ancho,double alto, int anchoBomba, int altoBomba) const;
-
+    void avanzar(int milisegundos);
 private:
     int fila;
     int columna;
     int tiempo;
     int alcance;
-    QElapsedTimer reloj;
+
     QGraphicsRectItem* forma = nullptr;
+
+    QPixmap obtenerCuadro(int indice) const;
+
+    QGraphicsPixmapItem* sprite = nullptr;
+    int tamanoVisual = 0;
+    int cuadroActual = 0;
+    const int cuadrosBomba = 3;
+    const int msPorCuadro = 150;
+    void actualizarAnimacion();
+    int transcurridoMs = 0;
 };
 
 #endif // BOMBA_H
+
+

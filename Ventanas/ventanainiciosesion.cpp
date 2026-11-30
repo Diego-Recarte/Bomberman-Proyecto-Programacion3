@@ -10,38 +10,10 @@
 VentanaInicioSesion::VentanaInicioSesion(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre), sistemaUsuarios(sistema){
     setObjectName("pantallaInicioSesion");
 
-    setStyleSheet(
-        "QWidget#pantallaInicioSesion {"
-        "    border-image: url(:/inicio) 0 0 0 0 stretch stretch;"
-        "}"
+    setAttribute(Qt::WA_StyledBackground, true);
 
-        "QWidget#panelAcceso {"
-        "    background-color: rgba(255, 255, 255, 230);"
-        "    border-radius: 12px;"
-        "}"
+    setStyleSheet("QWidget#pantallaInicioSesion { border-image: url(:/fondoinicial) 0 0 0 0 stretch stretch; }");
 
-        "QLineEdit {"
-        "    background-color: white;"
-        "    color: black;"
-        "    border: 1px solid gray;"
-        "    border-radius: 6px;"
-        "    padding: 8px;"
-        "    font-size: 18px;"
-        "}"
-
-        "QPushButton {"
-        "    background-color: #2980b9;"
-        "    color: white;"
-        "    border: none;"
-        "    border-radius: 8px;"
-        "    padding: 10px;"
-        "    font-size: 18px;"
-        "}"
-
-        "QPushButton:hover {"
-        "    background-color: #3498db;"
-        "}"
-        );
 
     QVBoxLayout* principal = new QVBoxLayout(this);
 

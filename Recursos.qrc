@@ -10,10 +10,32 @@
         <file alias="masbombas">Assets/Items/masbombas.png</file>
         <file alias="mascorazones">Assets/Items/mascorazones.png</file>
         <file alias="velocidades">Assets/Items/velocidad.png</file>
-        <file alias="inicio">Assets/Backgrounds/inicio.jpg</file>
         <file alias="reloj">Assets/Partida/reloj.png</file>
-        <file alias="musica">Assets/musica/corporative.mp3</file>
         <file alias="portal">Assets/Tiles/portal.png</file>
         <file alias="altavoz">Assets/Partida/altavoz.png</file>
+        <file alias="bomberman">Assets/Sprites/bomberman.png</file>
+        <file alias="bomba">Assets/Partida/bombas.png</file>
+        <file alias="explosion">Assets/Partida/explosion.png</file>
+        <file alias="onda">Assets/Partida/onda.png</file>
+        <file alias="sonidobomba">Assets/efectos/sonidobomba.mp3</file>
+        <file alias="sonidocaja">Assets/efectos/sonidocaja.mp3</file>
+        <file alias="sonidocura">Assets/efectos/sonidocura.mp3</file>
+        <file alias="sonidodano">Assets/efectos/sonidodano.mp3</file>
+        <file alias="sonidoeliminar">Assets/efectos/sonidoeliminar.mp3</file>
+        <file alias="sonidoexplosion">Assets/efectos/sonidoexplosion.mp3</file>
+        <file alias="sonidoportal">Assets/efectos/sonidoportal.mp3</file>
+        <file alias="misionCompletada">Assets/musica/misioncompletada.mp3</file>
+        <file alias="MisionFallida">Assets/musica/misionfallida.mp3</file>
+        <file alias="musicainicial">Assets/musica/musicainicial.mp3</file>
+        <file alias="musicamenu">Assets/musica/musicamenu.mp3</file>
+        <file alias="musicanivel1">Assets/musica/musicanivel1.mp3</file>
+        <file alias="musicanivel2">Assets/musica/musicanivel2.mp3</file>
+        <file alias="musicanivel3">Assets/musica/musicanivel3.mp3</file>
+        <file alias="fondoinicial">Assets/Backgrounds/fondoinicial.png</file>
+        <file alias="fondomenu">Assets/Backgrounds/fondomenu.png</file>
+        <file alias="fondomusica">Assets/Backgrounds/fondomusica.png</file>
+        <file alias="sonidomasvelocidad">Assets/efectos/sonidovelocidad.mp3</file>
+        <file alias="sonidomasbombas">Assets/efectos/sonidomasbombas.mp3</file>
+        <file alias="sonidomasvidas">Assets/efectos/sonidomasvida.mp3</file>
     </qresource>
 </RCC>

@@ -16,13 +16,30 @@ public:
     void colocarBomba();
     void actualizar(int milisegundos);
 
+    bool consumirSonidoBombaColocada();
+    int consumirExplosionesPendientes();
+    bool consumirSonidoDano();
+    bool consumirSonidoItemAlcance();
+
+    bool consumirSonidoCaja();
+
+
 private:
     Mapa* mapa = nullptr;
     QGraphicsScene* escena = nullptr;
     Jugador* jugador = nullptr;
     int tamanoJugador = 0;
     const int duracionBombaMs = 3000;
+    int cajasDestruidasPendientes = 0;
+    bool sonidoBombaPendiente = false;
+    int explosionesPendientes = 0;
+
     SistemaExplosion sistemaExplosion;
 };
 
+
+
 #endif // SISTEMABOMBAS_H
+
+
+

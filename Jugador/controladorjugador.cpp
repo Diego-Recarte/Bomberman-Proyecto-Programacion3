@@ -66,3 +66,4 @@ void ControladorJugador::actualizarTemporizadores(int milisegundos)
         jugador->actualizarTemporizadores(milisegundos);
     }
 }
+

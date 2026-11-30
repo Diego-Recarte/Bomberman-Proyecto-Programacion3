@@ -82,7 +82,11 @@ VentanaPrincipal::VentanaPrincipal( SistemaUsuarios& sistema, QWidget* padre): Q
     pantallas->addWidget(ajustes);
 
     connect(menu,&VentanaMenu::ajustesSolicitados,this,&VentanaPrincipal::mostrarAjustes);
-    connect(ajustes,&VentanaAjustes::volverSolicitado,this,&VentanaPrincipal::mostrarMenu);
+
+
+
+    connect(ajustes,&VentanaAjustes::volverSolicitado,this,&VentanaPrincipal::volverDeAjustes);
+
 
     connect(ajustes,&VentanaAjustes::volumenMusicaCambiado,gestorAudio,[gestor = gestorAudio](int volumen){
         gestor->cambiarVolumenMusica(volumen / 100.0);
@@ -93,9 +97,11 @@ VentanaPrincipal::VentanaPrincipal( SistemaUsuarios& sistema, QWidget* padre): Q
     });
 
 
-    QMetaObject::invokeMethod(gestorAudio, [this]() {
-        gestorAudio->reproducirMusica("qrc:/musica");
-    });
+    connect(menu, &VentanaMenu::jugarSolicitado, this, [this]() { reproducirEfecto("boton"); });
+    connect(menu, &VentanaMenu::rankingSolicitado, this, [this]() { reproducirEfecto("boton"); });
+    connect(menu, &VentanaMenu::ajustesSolicitados, this, [this]() { reproducirEfecto("boton"); });
+
+
     mostrarBienvenida();
 }
 
@@ -108,22 +114,30 @@ VentanaPrincipal::~VentanaPrincipal(){
 
 }
 void VentanaPrincipal::mostrarMenu(){
+    cambiarMusica("qrc:/musicamenu");
     ajustes->cargarValores();
     pantallas->setCurrentWidget(menu);
+
 }
 
 void VentanaPrincipal::mostrarJuego()
 {
+    cambiarMusica("qrc:/musicanivel1");
+
+
     if (juego == nullptr) {
         juego = new VentanaJuego();
         pantallas->addWidget(juego);
-    }
 
+        connect(juego,&VentanaJuego::ajustesSolicitados,this,&VentanaPrincipal::mostrarAjustesDesdeJuego);
+        connect(juego, &VentanaJuego::solicitudEfecto, this, &VentanaPrincipal::reproducirEfecto);
+
+    }
     pantallas->setCurrentWidget(juego);
 }
 
 void VentanaPrincipal::mostrarBienvenida(){
-
+    cambiarMusica("qrc:/musicainicial");
     pantallas->setCurrentWidget(bienvenida);
 }
 void VentanaPrincipal::mostrarInicioSesion(){
@@ -143,6 +157,50 @@ void VentanaPrincipal::mostrarRanking(){
 }
 
 void VentanaPrincipal::mostrarAjustes(){
+    ajustesDesdeJuego = false;
     ajustes->cargarValores();
     pantallas->setCurrentWidget(ajustes);
+}
+
+
+void VentanaPrincipal::mostrarAjustesDesdeJuego(){
+    ajustesDesdeJuego = true;
+
+    if (juego != nullptr) {
+        juego->pausar();
+    }
+
+    ajustes->cargarValores();
+    pantallas->setCurrentWidget(ajustes);
+}
+
+void VentanaPrincipal::volverDeAjustes(){
+    if (ajustesDesdeJuego && juego != nullptr) {
+        pantallas->setCurrentWidget(juego);
+        juego->reanudar();
+    }
+    else {
+        mostrarMenu();
+    }
+
+    ajustesDesdeJuego = false;
+}
+
+
+void VentanaPrincipal::cambiarMusica(const QString& ruta){
+    if (ruta == musicaActual) {
+        return;
+    }
+
+    musicaActual = ruta;
+
+    QMetaObject::invokeMethod(gestorAudio, [gestor = gestorAudio, ruta]() {
+        gestor->reproducirMusica(ruta);
+    });
+}
+
+void VentanaPrincipal::reproducirEfecto(const QString& nombre){
+    QMetaObject::invokeMethod(gestorAudio, [gestor = gestorAudio, nombre]() {
+        gestor->reproducirEfecto(nombre);
+    });
 }

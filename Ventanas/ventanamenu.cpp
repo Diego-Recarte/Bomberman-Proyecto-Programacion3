@@ -11,10 +11,10 @@
 #include <QMessageBox>
 VentanaMenu::VentanaMenu(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre),sistemaUsuarios(sistema){
 
-    setObjectName("menu");
+    setObjectName("menuPrincipal");
+    setAttribute(Qt::WA_StyledBackground, true);
 
-    setStyleSheet("QWidget#menuPrincipal {""    border-image: url(:/menu) 0 0 0 0 stretch stretch;""}");
-
+    setStyleSheet("QWidget#menuPrincipal { border-image: url(:/fondomenu) 0 0 0 0 stretch stretch; }");
     QVBoxLayout* principal = new QVBoxLayout(this);
 
     QLabel* placeholder = new QLabel(" ", this);

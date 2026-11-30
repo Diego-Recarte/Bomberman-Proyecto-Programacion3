@@ -7,28 +7,10 @@ VentanaBienvenida::VentanaBienvenida(QWidget* padre): QWidget(padre)
 {
     setObjectName("pantallaBienvenida");
 
-    setStyleSheet(
-        "QWidget#pantallaBienvenida {"
-        "    border-image: url(:/inicio) 0 0 0 0 stretch stretch;"
-        "}"
 
-        "QPushButton {"
-        "    background-color: #2980b9;"
-        "    color: white;"
-        "    border: none;"
-        "    border-radius: 10px;"
-        "    font-size: 20px;"
-        "}"
+    setAttribute(Qt::WA_StyledBackground, true);
 
-        "QPushButton:hover {"
-        "    background-color: #3498db;"
-        "}"
-
-        "QPushButton:pressed {"
-        "    background-color: #1f618d;"
-        "}"
-        );
-
+    setStyleSheet("QWidget#pantallaBienvenida { border-image: url(:/fondoinicial) 0 0 0 0 stretch stretch; }");
     QVBoxLayout* principal = new QVBoxLayout(this);
     principal->setSpacing(20);
 

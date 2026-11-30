@@ -9,6 +9,12 @@
 #include "sistemausuarios.h"
 
 VentanaAjustes::VentanaAjustes(SistemaUsuarios& sistema, QWidget* padre): QWidget(padre), sistemaUsuarios(sistema){
+    setObjectName("pantallaAjustes");
+
+
+    setAttribute(Qt::WA_StyledBackground, true);
+
+    setStyleSheet("QWidget#pantallaAjustes { border-image: url(:/fondomusica) 0 0 0 0 stretch stretch; }");
 
     QVBoxLayout* principal = new QVBoxLayout(this);
 
@@ -89,3 +95,4 @@ void VentanaAjustes::volver(){
     sistemaUsuarios.guardarUsuariosEnArchivo();
     emit volverSolicitado();
 }
+
