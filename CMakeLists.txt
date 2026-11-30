@@ -45,6 +45,7 @@ add_executable(${PROJECT_NAME}
     Usuario/sistemausuarios.h Usuario/sistemausuarios.cpp
 
     Ventanas/ventanajuego.h Ventanas/ventanajuego.cpp
+    Ventanas/popout.h Ventanas/popout.cpp
     Ventanas/ventanaprincipal.h Ventanas/ventanaprincipal.cpp
     Ventanas/ventanamenu.h Ventanas/ventanamenu.cpp
     Ventanas/ventanabienvenida.h Ventanas/ventanabienvenida.cpp

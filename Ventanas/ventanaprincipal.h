@@ -49,6 +49,7 @@ private:
     void mostrarInicioSesion();
     void mostrarMenu();
     void mostrarJuego();
+    void volverMenuDesdeJuego();
     void mostrarAjustes();
     SistemaUsuarios& sistema;
 

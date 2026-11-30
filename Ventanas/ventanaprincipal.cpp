@@ -131,9 +131,22 @@ void VentanaPrincipal::mostrarJuego()
 
         connect(juego,&VentanaJuego::ajustesSolicitados,this,&VentanaPrincipal::mostrarAjustesDesdeJuego);
         connect(juego, &VentanaJuego::solicitudEfecto, this, &VentanaPrincipal::reproducirEfecto);
+        connect(juego, &VentanaJuego::volverMenuSolicitado,
+                this, &VentanaPrincipal::volverMenuDesdeJuego);
 
     }
     pantallas->setCurrentWidget(juego);
+}
+
+void VentanaPrincipal::volverMenuDesdeJuego()
+{
+    if (juego != nullptr) {
+        VentanaJuego* partidaTerminada = juego;
+        juego = nullptr;
+        pantallas->removeWidget(partidaTerminada);
+        partidaTerminada->deleteLater();
+    }
+    mostrarMenu();
 }
 
 void VentanaPrincipal::mostrarBienvenida(){

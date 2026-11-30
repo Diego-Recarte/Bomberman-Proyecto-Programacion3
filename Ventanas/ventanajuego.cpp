@@ -1,5 +1,6 @@
 #include "ventanajuego.h"
 #include "controladorjuego.h"
+#include "popout.h"
 #include <QBrush>
 #include <QFont>
 #include <QGraphicsTextItem>
@@ -148,13 +149,6 @@ void VentanaJuego::crearInterfaz()
     textoVida->setFont(QFont("Arial", 12, QFont::Bold));
     textoVida->setPos(20, 45);
     textoVida->setZValue(102);
-    textoResultado = escena->addText("");
-    textoResultado->setDefaultTextColor(Qt::white);
-    textoResultado->setFont(QFont("Arial", 28, QFont::Bold));
-    textoResultado->setPos(560, 340);
-    textoResultado->setZValue(200);
-    textoResultado->setVisible(false);
-
     panelVida = new PanelVida(escena, 1000, 50);
 
     actualizarInterfazVida();
@@ -247,10 +241,17 @@ void VentanaJuego::finalizarPartida(bool victoria){
 
     detenerCronometro();
 
-    if (textoResultado != nullptr) {
-        textoResultado->setPlainText(victoria ? "¡Victoria!" : "¡Derrota!");
-        textoResultado->setVisible(true);
-    }
+    const QString titulo = victoria ? "¡Victoria!" : "¡Derrota!";
+    const QString mensaje = victoria
+        ? "¡Has superado el nivel!"
+        : "Se terminó la partida. ¡Inténtalo de nuevo!";
+    popoutResultado = new Popout(titulo, mensaje,
+                                 "Volver al menú principal", this);
+    connect(popoutResultado, &Popout::accionSolicitada,
+            this, &VentanaJuego::volverMenuSolicitado);
+    connect(popoutResultado, &QDialog::rejected,
+            this, &VentanaJuego::volverMenuSolicitado);
+    popoutResultado->open();
 }
 
 void VentanaJuego::iniciarCronometro(int segundos){

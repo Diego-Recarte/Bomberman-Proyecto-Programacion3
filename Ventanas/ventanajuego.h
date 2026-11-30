@@ -15,6 +15,7 @@ class QGraphicsTextItem;
 class QGraphicsPixmapItem;
 
 class PanelVida;
+class Popout;
 
 class VentanaJuego : public QGraphicsView
 {
@@ -36,6 +37,7 @@ protected:
 signals:
     void ajustesSolicitados();
     void solicitudEfecto(const QString& nombre);
+    void volverMenuSolicitado();
 
 
 
@@ -60,8 +62,8 @@ private:
 
 
     QGraphicsTextItem* textoVida = nullptr;
-    QGraphicsTextItem* textoResultado = nullptr;
     QGraphicsPixmapItem* corazonPrueba = nullptr;
+    Popout* popoutResultado = nullptr;
 
     void crearInterfaz();
     void actualizarPartida();
