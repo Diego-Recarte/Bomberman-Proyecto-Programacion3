@@ -4,6 +4,14 @@
 #include <QPushButton>
 
 VentanaTipoJuego::VentanaTipoJuego(QWidget* padre) : QWidget(padre){
+
+    setObjectName("pantallaTipoJuego");
+
+
+    setAttribute(Qt::WA_StyledBackground, true);
+
+    setStyleSheet("QWidget#pantallaTipoJuego { border-image: url(:/fondoseleccion) 0 0 0 0 stretch stretch; }");
+
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignCenter);
 

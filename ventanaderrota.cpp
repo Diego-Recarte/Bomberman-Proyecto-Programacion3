@@ -4,10 +4,17 @@
 #include <QPushButton>
 
 VentanaDerrota::VentanaDerrota(QWidget* padre) : QWidget(padre){
+    setObjectName("pantallaDerrota");
+
+
+    setAttribute(Qt::WA_StyledBackground, true);
+
+    setStyleSheet("QWidget#pantallaDerrota{ border-image: url(:/fondofallido) 0 0 0 0 stretch stretch; }");
+
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignCenter);
 
-    QLabel* titulo = new QLabel("¡DERROTA!", this);
+    QLabel* titulo = new QLabel("", this);
     titulo->setAlignment(Qt::AlignCenter);
     titulo->setStyleSheet("font-size: 48px; font-weight: bold; color: #c0392b;");
 

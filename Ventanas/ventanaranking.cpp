@@ -13,31 +13,11 @@
 VentanaRanking::VentanaRanking(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre),sistemaUsuarios(sistema){
     setObjectName("pantallaRanking");
 
-    setStyleSheet(
-        "QWidget#pantallaRanking {"
-        "    background-color: #1b2631;"
-        "}"
 
-        "QLabel {"
-        "    color: white;"
-        "}"
+    setAttribute(Qt::WA_StyledBackground, true);
 
-        "QTableWidget {"
-        "    background-color: #2c3e50;"
-        "    color: white;"
-        "    gridline-color: #4a6274;"
-        "    border: 2px solid #4a6274;"
-        "    border-radius: 8px;"
-        "}"
+    setStyleSheet("QWidget#pantallaRanking { border-image: url(:/fondoranking) 0 0 0 0 stretch stretch; }");
 
-        "QHeaderView::section {"
-        "    background-color: #34495e;"
-        "    color: white;"
-        "    border: none;"
-        "    padding: 8px;"
-        "    font-weight: bold;"
-        "}"
-        );
 
     QVBoxLayout* principal = new QVBoxLayout(this);
     principal->setContentsMargins(30, 20, 30, 20);

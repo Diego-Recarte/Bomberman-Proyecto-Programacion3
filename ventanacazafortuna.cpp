@@ -4,10 +4,18 @@
 #include <QPushButton>
 
  VentanaCazaFortuna::VentanaCazaFortuna(QWidget* padre) : QWidget(padre){
+
+     setObjectName("pantallaCazaFortuna");
+
+
+     setAttribute(Qt::WA_StyledBackground, true);
+
+     setStyleSheet("QWidget#pantallaCazaFortuna { border-image: url(:/fondocazatesoros) 0 0 0 0 stretch stretch; }");
+
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignCenter);
 
-    QLabel* titulo = new QLabel("CAZAFORTUNAS", this);
+    QLabel* titulo = new QLabel(" ", this);
     titulo->setAlignment(Qt::AlignCenter);
     titulo->setStyleSheet("font-size: 40px; font-weight: bold; color: #8e44ad;");
 

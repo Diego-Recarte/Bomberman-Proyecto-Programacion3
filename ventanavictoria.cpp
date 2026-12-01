@@ -4,10 +4,18 @@
 #include <QPushButton>
 
 VentanaVictoria::VentanaVictoria(QWidget* padre) : QWidget(padre){
+
+    setObjectName("pantallaVictoria");
+
+
+    setAttribute(Qt::WA_StyledBackground, true);
+
+    setStyleSheet("QWidget#pantallaVictoria { border-image: url(:/fondocompletado) 0 0 0 0 stretch stretch; }");
+
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignCenter);
 
-    QLabel* titulo = new QLabel("¡VICTORIA!", this);
+    QLabel* titulo = new QLabel("", this);
     titulo->setAlignment(Qt::AlignCenter);
     titulo->setStyleSheet("font-size: 48px; font-weight: bold; color: #27ae60;");
 

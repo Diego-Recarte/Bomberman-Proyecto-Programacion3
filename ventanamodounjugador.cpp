@@ -4,6 +4,13 @@
 #include <QPushButton>
 
 VentanaModoUnJugador::VentanaModoUnJugador(QWidget* padre) : QWidget(padre){
+    setObjectName("pantallaModoUnJugador");
+
+
+    setAttribute(Qt::WA_StyledBackground, true);
+
+    setStyleSheet("QWidget#pantallaModoUnJugador { border-image: url(:/fondoseleccion) 0 0 0 0 stretch stretch; }");
+
 
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignCenter);

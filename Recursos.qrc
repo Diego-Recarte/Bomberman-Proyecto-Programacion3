@@ -39,5 +39,10 @@
         <file alias="sonidomasvidas">Assets/efectos/sonidomasvida.mp3</file>
         <file alias="trofeos">Assets/Items/trofeos.png</file>
         <file alias="cofre">Assets/Items/cofre.png</file>
+        <file alias="fondoseleccion">Assets/Backgrounds/fondoseleccion.png</file>
+        <file alias="fondocazatesoros">Assets/Backgrounds/fondocazatesoros.png</file>
+        <file alias="fondoranking">Assets/Backgrounds/fondoranking.png</file>
+        <file alias="fondocompletado">Assets/Backgrounds/fondocompletado.png</file>
+        <file alias="fondofallido">Assets/Backgrounds/fondofallido.png</file>
     </qresource>
 </RCC>
