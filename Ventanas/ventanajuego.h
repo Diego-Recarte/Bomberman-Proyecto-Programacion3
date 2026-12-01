@@ -5,6 +5,7 @@
 #include <QGraphicsScene>
 #include <QGraphicsRectItem>
 #include <QKeyEvent>
+#include "nivel.h"
 #include <QTimer>
 
 
@@ -16,17 +17,20 @@ class QGraphicsPixmapItem;
 
 class PanelVida;
 class Popout;
+#include <QPixmap>
 
 class VentanaJuego : public QGraphicsView
 {
 
     Q_OBJECT
 public:
-    VentanaJuego();
+    VentanaJuego(const NivelConfiguracion& config = Nivel::crear(1));
     ~VentanaJuego() override;
 
     void pausar();
     void reanudar();
+    void detenerTodo();
+    bool tesoroRecogido() const;
 
 
 
@@ -34,10 +38,12 @@ protected:
     void keyPressEvent(QKeyEvent* evento) override;
     void keyReleaseEvent(QKeyEvent* evento) override;
     void resizeEvent(QResizeEvent* evento) override;
+    void drawBackground(QPainter* pintor, const QRectF& area) override;
 signals:
     void ajustesSolicitados();
     void solicitudEfecto(const QString& nombre);
     void volverMenuSolicitado();
+    void partidaFinalizada(bool victoria);
 
 
 
@@ -65,13 +71,13 @@ private:
     QGraphicsPixmapItem* corazonPrueba = nullptr;
     Popout* popoutResultado = nullptr;
 
-    void crearInterfaz();
+
     void actualizarPartida();
     void actualizarInterfazVida();
     void finalizarPartida(bool victoria);
 
 
-
+    void crearInterfaz(int Panelx);
     QTimer* temporizadorNivel = nullptr;
     int tiempoRestante = 0;
     int tiempoInicial=60;
@@ -86,10 +92,20 @@ private:
     void detenerCronometro();
 
 
-
+    NivelConfiguracion config;
     QPushButton* btnAjustes = nullptr;
     bool pausado = false;
+    bool elitesInvocados = false;
+
+    QPixmap fondoPantalla;
+    QPixmap fondoEscalado;
+    bool tiempoExtraActivo = false;
+
+
+
 
 };
 
 #endif // VENTANAJUEGO_H
+
+

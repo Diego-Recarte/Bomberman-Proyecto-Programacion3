@@ -1,22 +1,41 @@
 #ifndef NIVEL_H
 #define NIVEL_H
+#include <string>
+#include <QString>
 
 struct NivelConfiguracion{
-    int filas=11;
-    int columnas=13;
-    double bloquesDestructubles= 30;
-    int enemigosBasicos =3;
-    int enemigosPersecusioon =5;
-    int tiempoLimite =180;
-    int bloquesReforzados = 3;
-    int velocidad = 10;
-    int tamanoJugador;
-    int tamanoCelda;
+    int numero = 1;
+    std::string nombre;
+    int filas = 11;
+    int columnas = 13;
+    int porcentajeCajas = 30;
+    int porcentajeFuertes = 0;
+    int enemigosBasicos = 3;
+    int enemigosPersecucion = 0;
+    int enemigosEspectrales = 0;
+    int tiempoSegundos = 180;
+    int velocidadJugador = 5;
+    bool elitesAlAcabarTiempo = false;
+    bool enemigosSueltanItems = false;
+    int trofeosJugador = 0;
+    QString musica = ":/musicanivel1";
+
 
 
 
 
 
 };
+
+
+class Nivel{
+
+public :
+        static NivelConfiguracion crear(int numero);
+        static NivelConfiguracion crearAleatorio();
+
+};
+
+
 
 #endif // NIVEL_H

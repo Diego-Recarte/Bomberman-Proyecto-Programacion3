@@ -40,6 +40,11 @@ void SistemaItems::actualizar()
     }
 
     jugadorSobrePortal = false;
+    if (item == TipoItem::Tesoro) {
+        tesoroEnMano = true;
+        celda->consumirItem();
+        return;
+    }
 
     jugador->recogerItem(item);
     celda->consumirItem();
@@ -63,6 +68,8 @@ void SistemaItems::actualizar()
     default:
         break;
     }
+
+
 }
 
 bool SistemaItems::consumirSonidoItemBomba(){
@@ -93,4 +100,13 @@ bool SistemaItems::consumirSonidoPortal(){
     const bool resultado = sonidoPortalPendiente;
     sonidoPortalPendiente = false;
     return resultado;
+}
+
+
+bool SistemaItems::esjugadorEnPortal() const {
+    return jugadorSobrePortal;
+}
+
+bool SistemaItems::tesoroObtenido() const {
+    return tesoroEnMano;
 }

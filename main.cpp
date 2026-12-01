@@ -10,6 +10,7 @@
 #include "Ventanas/ventanajuego.h"
 #include <QApplication>
 
+#include <cstdlib>
 #include "Ventanas/ventanaprincipal.h"
 #include "Ventanas/ventanaprincipal.h"
 #include "sistemausuarios.h"
@@ -19,6 +20,7 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
 
+    srand(time(0));
     SistemaUsuarios sistemaUsuarios;
     sistemaUsuarios.cargarUsuariosDesdeArchivo();
 

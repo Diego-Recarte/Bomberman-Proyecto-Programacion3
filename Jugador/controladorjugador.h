@@ -15,6 +15,8 @@ public:
     void actualizarTemporizadores(int milisegundos);
 
 
+
+
 private:
     Jugador* jugador = nullptr;
     Mapa* mapa = nullptr;

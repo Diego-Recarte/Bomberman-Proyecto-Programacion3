@@ -9,6 +9,9 @@
 #include <QHBoxLayout>
 #include "sistemausuarios.h"
 #include <QMessageBox>
+
+
+
 VentanaMenu::VentanaMenu(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre),sistemaUsuarios(sistema){
 
     setObjectName("menuPrincipal");
@@ -85,6 +88,9 @@ VentanaMenu::VentanaMenu(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre
 
     connect(btnSalir->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::salirSolicitado);
     connect(btnCerrarSesion->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::cerrarSesion);
+    panelTrofeos = new PanelTrofeos(this);
+    panelTrofeos->ajustarAltura(height());
+    panelTrofeos->raise();
 }
 void VentanaMenu::borrarCuenta(){
     const auto respuesta = QMessageBox::question(this,"Borrar cuenta","¿Quieres borrar tu cuenta?\n""Se eliminarán sus datos de la lista de usuarios.",QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
@@ -118,4 +124,18 @@ void VentanaMenu::cerrarSesion(){
     sistemaUsuarios.guardarUsuariosEnArchivo();
 
     emit sesionCerrada();
+}
+
+
+void VentanaMenu::resizeEvent(QResizeEvent* evento){
+    QWidget::resizeEvent(evento);
+    if (panelTrofeos != nullptr) {
+        panelTrofeos->ajustarAltura(height());
+    }
+}
+
+void VentanaMenu::actualizarTrofeos(int obtenidos){
+    if (panelTrofeos != nullptr) {
+        panelTrofeos->actualizar(obtenidos);
+    }
 }

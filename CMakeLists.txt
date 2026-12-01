@@ -58,6 +58,16 @@ add_executable(${PROJECT_NAME}
     gestoraudio.h gestoraudio.cpp
     ventanaajustes.h ventanaajustes.cpp
     animadorjugador.h animadorjugador.cpp
+    enemigoelite.h enemigoelite.cpp
+    ventanaseleccionnivel.h ventanaseleccionnivel.cpp
+    ventanavictoria.h ventanavictoria.cpp
+    ventanaderrota.h ventanaderrota.cpp
+    ventanamodounjugador.h ventanamodounjugador.cpp
+    ventanacazafortuna.h ventanacazafortuna.cpp
+    ventanatipojuego.h ventanatipojuego.cpp
+    trofeos.h trofeos.cpp
+    paneltrofeos.h paneltrofeos.cpp
+    mejoras.h mejoras.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

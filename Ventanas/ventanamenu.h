@@ -2,6 +2,8 @@
 #define VENTANAMENU_H
 
 #include <QWidget>
+#include <QResizeEvent>
+#include "paneltrofeos.h"
 
 class Boton;
 class SistemaUsuarios;
@@ -13,6 +15,7 @@ class VentanaMenu : public QWidget{
 public:
     explicit VentanaMenu(SistemaUsuarios& sistema, QWidget* padre = nullptr );
     ~VentanaMenu() override;
+    void actualizarTrofeos(int obtenidos);
 
 signals:
     void jugarSolicitado();
@@ -22,6 +25,8 @@ signals:
     void sesionCerrada();
     void cuentaBorrada();
     void ajustesSolicitados();
+protected:
+    void resizeEvent(QResizeEvent* evento) override;
 
 private:
     Boton* btnJugar = nullptr;
@@ -34,6 +39,7 @@ private:
 
     Boton* btnCerrarSesion = nullptr;
     Boton* btnBorrarCuenta = nullptr;
+    PanelTrofeos* panelTrofeos = nullptr;
 
     void borrarCuenta();
 
@@ -42,3 +48,4 @@ private:
 };
 
 #endif // VENTANAMENU_H
+

@@ -36,6 +36,7 @@ public:
     void setItemDisponible();
     bool isItemDisponible() const;
     void consumirItem();
+    void colocarItem(TipoItem nuevo);
 
 
 

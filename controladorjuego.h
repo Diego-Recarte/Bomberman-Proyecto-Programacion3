@@ -7,6 +7,7 @@
 #include "controladorjugador.h"
 #include "sistemaitems.h"
 #include "sistemabombas.h"
+#include "nivel.h"
 #include "animadorjugador.h"
 
 
@@ -16,9 +17,9 @@ class QKeyEvent;
 class ControladorJuego
 {
 public:
-    explicit ControladorJuego(QGraphicsScene* escena);
+    explicit ControladorJuego(QGraphicsScene* escena, const NivelConfiguracion& config);
     ~ControladorJuego();
-
+    void bloquearEntrada();
     void actualizar(int milisegundos);
     bool procesarTeclaPresionada(QKeyEvent* evento);
     bool procesarTeclaLiberada(QKeyEvent* evento);
@@ -39,6 +40,10 @@ public:
     void mostrarMuerteJugador();
     void mostrarVictoriaJugador();
 
+    bool victoriaAlcanzada() const;
+    void invocarElites(int cantidad);
+    bool tesoroRecogido() const;
+
 private:
     QGraphicsScene* escena = nullptr;
     Mapa* mapa = nullptr;
@@ -49,7 +54,9 @@ private:
     SistemaBombas sistemaBombas;
     const int tamanoJugador = 30;
     AnimadorJugador animador;
-
+    NivelConfiguracion config;
+    bool entradaBloqueada = false;
+     void aplicarMejoras();
 
 };
 

@@ -119,8 +119,7 @@ void Enemigo::avanzar(int milisegundos, const ColaBomba* bombas)
         return;
     }
 
-    // Misma velocidad base que el jugador: 5 píxeles cada 16 ms.
-    qreal distanciaRestante = 4.0 * milisegundos / 16.0;
+    qreal distanciaRestante = velocidadBase * milisegundos / 16.0;
     while (distanciaRestante > 0 && desplazandose) {
         const qreal xObjetivo = columnaDestino * tamanoCelda +
                                 (tamanoCelda - tamanoEnemigo) / 2.0;
@@ -185,4 +184,17 @@ int Enemigo::obtenerTamanio()
 QGraphicsRectItem* Enemigo::obtenerPersonaje()
 {
     return personaje;
+}
+
+void Enemigo::establecerVelocidad(double v) {
+    velocidadBase = v;
+}
+
+int Enemigo::obtenerFila() const {
+    if (personaje == nullptr || mapa == nullptr || mapa->obtenerTamanoCelda() <= 0) return -1;
+    return static_cast<int>(personaje->pos().y() + tamanoEnemigo / 2.0) / mapa->obtenerTamanoCelda();
+}
+int Enemigo::obtenerColumna() const {
+    if (personaje == nullptr || mapa == nullptr || mapa->obtenerTamanoCelda() <= 0) return -1;
+    return static_cast<int>(personaje->pos().x() + tamanoEnemigo / 2.0) / mapa->obtenerTamanoCelda();
 }

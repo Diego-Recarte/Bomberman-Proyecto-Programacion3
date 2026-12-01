@@ -10,12 +10,16 @@ class QGraphicsScene;
 
 class Enemigo
 {
+
 public:
     Enemigo(Mapa* mapa, QGraphicsScene* escena, int fila, int columna,  int tamJugador);
     virtual ~Enemigo();
     int obtenerTamanio();
+    int obtenerFila() const;
+    int obtenerColumna() const;
+    void establecerVelocidad(double v);
     void actualizar(int milisegundos, Jugador* jugador, const ColaBomba* bombas);
-    void recibirDanio(int cantidad);
+    virtual void recibirDanio(int cantidad);
     bool estaVivo() const;
     bool estaEnCasilla(int fila, int columna) const;
     virtual bool elegirSiguienteCasilla(const ColaBomba* bombas);
@@ -27,7 +31,7 @@ public:
     Mapa* mapa = nullptr;
 protected:
     QGraphicsRectItem* personaje = nullptr;
-
+    double velocidadBase = 4.0;
     int vida = 1;
     int tamanoEnemigo = 40;
     int filaActual = 0;

@@ -24,6 +24,10 @@ public:
     Jugador(int x, int y, int tamanio, int velocidadInicial, Mapa* mapa = nullptr);
     ~Jugador();
 
+    void agregarVidaExtra();
+    void aumentarInmunidad(int milisegundos);
+    void aumentarAlcance();
+
     QGraphicsRectItem* obtenerFigura();
     int obtenerVelocidad() const;
 
@@ -75,6 +79,7 @@ private:
     int vidaMaxima;
     int cooldownDanioMs = 2;
     int tamanioJugador=10;
+    int duracionInmunidadMs = 800;
     int alcance=3;
 
     PilaItem items;

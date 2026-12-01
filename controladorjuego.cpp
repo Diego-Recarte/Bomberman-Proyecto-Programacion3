@@ -2,25 +2,45 @@
 #include "MapaYCasillas/celda.h"
 #include <QGraphicsScene>
 #include <QKeyEvent>
+#include "mejoras.h"
 
-ControladorJuego::ControladorJuego(QGraphicsScene* escena): escena(escena)
-{
-    if (this->escena == nullptr) {
-        return;
+ControladorJuego::ControladorJuego(QGraphicsScene* escena, const NivelConfiguracion& config): escena(escena), config(config){
+    if (this->escena == nullptr) return;
+
+    mapa = new Mapa(config.filas, config.columnas, 70);
+    mapa->crearMapa(config.porcentajeCajas, config.porcentajeFuertes);
+
+
+    bool tesoroEnCaja = (config.numero == 0 && rand() % 2 == 0);
+    if (tesoroEnCaja) {
+        mapa->colocarTesoroEnCaja();
     }
-
-    mapa = new Mapa(11, 13, 70);
-    mapa->crearMapa();
     mapa->dibujar(escena, tamanoJugador);
-
-    jugador = new Jugador(100, 100, tamanoJugador, 5, mapa);
+    aplicarMejoras();
+    jugador = new Jugador(100, 100, tamanoJugador, config.velocidadJugador, mapa);
     escena->addItem(jugador->obtenerFigura());
     animador.configurar(jugador->obtenerFigura(), ":/bomberman", tamanoJugador*3);
 
-    enemigos.crearEnemigos(mapa, escena, jugador->obtenerFilaActual(), jugador->obtenerColumnaActual(), 3, 2, 1, tamanoJugador, jugador);
+    enemigos.establecerSoltarBonificaciones(config.enemigosSueltanItems);
+    enemigos.crearEnemigos(mapa, escena, jugador->obtenerFilaActual(), jugador->obtenerColumnaActual(),config.enemigosBasicos, config.enemigosPersecucion, config.enemigosEspectrales, tamanoJugador, jugador);
+    if (config.numero == 0 && !tesoroEnCaja) {
+        enemigos.asignarTesoroAleatorio();
+    }
     controladorJugador.configurar(jugador, mapa);
     sistemaItems.configurar(mapa, jugador, tamanoJugador);
     sistemaBombas.configurar(mapa, escena, jugador, &enemigos, tamanoJugador);
+}
+
+bool ControladorJuego::victoriaAlcanzada() const {
+    if (config.numero == 0) {
+        return sistemaItems.esjugadorEnPortal();
+    }
+    return enemigos.obtenerCantidadNormales() == 0 && sistemaItems.esjugadorEnPortal();
+}
+
+void ControladorJuego::invocarElites(int cantidad) {
+    if (mapa == nullptr || jugador == nullptr) return;
+    enemigos.agregarElites(mapa, escena, jugador->obtenerFilaActual(), jugador->obtenerColumnaActual(),cantidad, tamanoJugador, jugador);
 }
 
 ControladorJuego::~ControladorJuego()
@@ -37,14 +57,18 @@ void ControladorJuego::actualizar(int milisegundos){
     }
 
     const int vidaAntes = jugador->obtenerVidaActual();
+    if (!entradaBloqueada) {
+        controladorJugador.actualizarMovimiento();
+    }
 
-    controladorJugador.actualizarMovimiento();
+
     sistemaItems.actualizar();
     sistemaBombas.actualizar(milisegundos);
     controladorJugador.actualizarTemporizadores(milisegundos);
     enemigos.actualizar(milisegundos, jugador, &jugador->obtenerBombas());
 
-    if (jugador->obtenerVidaActual() < vidaAntes) {
+
+    if (!entradaBloqueada && jugador->obtenerVidaActual() < vidaAntes) {
         animador.mostrarDanio();
     }
 
@@ -54,6 +78,9 @@ void ControladorJuego::actualizar(int milisegundos){
 bool ControladorJuego::procesarTeclaPresionada(QKeyEvent* evento){
     if (evento == nullptr || jugador == nullptr) {
         return false;
+    }
+    if (entradaBloqueada) {
+        return true;
     }
     if (evento->key() == Qt::Key_Space) {
         if (!evento->isAutoRepeat()) {
@@ -136,4 +163,31 @@ void ControladorJuego::mostrarVictoriaJugador(){
 }
 bool ControladorJuego::consumirSonidoCaja(){
     return sistemaBombas.consumirSonidoCaja();
+}
+void ControladorJuego::bloquearEntrada(){
+    entradaBloqueada = true;
+}
+bool ControladorJuego::tesoroRecogido() const {
+    return sistemaItems.tesoroObtenido();
+}
+
+void ControladorJuego::aplicarMejoras(){
+    if (jugador == nullptr) {
+        return;
+    }
+
+    const int trofeos = config.trofeosJugador;
+
+    if (Mejoras::desbloqueada(0, trofeos)) {
+        jugador->aumentarBombasMaximas();
+    }
+    if (Mejoras::desbloqueada(1, trofeos)) {
+        jugador->agregarVidaExtra();
+    }
+    if (Mejoras::desbloqueada(2, trofeos)) {
+        jugador->aumentarInmunidad(1000);
+    }
+    if (Mejoras::desbloqueada(3, trofeos)) {
+        jugador->aumentarAlcance();
+    }
 }

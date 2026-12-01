@@ -12,32 +12,43 @@
 #include <QIcon>
 #include <QResizeEvent>
 
-VentanaJuego::VentanaJuego(){
-    setWindowTitle("Bomberman - Mi primera ventana");
+VentanaJuego::VentanaJuego(const NivelConfiguracion& config) : config(config){
+     setWindowTitle("Bomberman - Mi primera ventana");
     escena = new QGraphicsScene(this);
     setScene(escena);
-    escena->setSceneRect(0, 0, 1500, 770);
 
-    const QPixmap fondo(":/ladrillosfondo.jpg");
-    if (!fondo.isNull()){
-        const QPixmap imagenAjustada = fondo.scaled(1500,770,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+     int xPanel = config.columnas * 70 + 50;
+     int anchoPanel = 540;
 
-        escena->setBackgroundBrush(QBrush(imagenAjustada));
-    }else{
-        escena->setBackgroundBrush(QBrush(Qt::yellow));
-    }
+     int anchoContenido = xPanel + anchoPanel;
+     int altoContenido = qMax(770, config.filas * 70);
+
+     int margenIzq = 20;
+     int margenDer = 80;
+     int margenVertical = 30;
+
+    escena->setSceneRect(-margenIzq, -margenVertical,anchoContenido + margenIzq + margenDer,altoContenido + 2 * margenVertical);
+
+
+    fondoPantalla = QPixmap(":/ladrillosfondo.jpg");
+
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
 
 
 
-    controlador = new ControladorJuego(escena);
+    controlador = new ControladorJuego(escena,config);
 
-    crearInterfaz();
+    crearInterfaz(xPanel);
 
 
 
     temporizadorNivel = new QTimer(this);
-    iniciarCronometro(tiempoInicial);
+    iniciarCronometro(config.tiempoSegundos);
 
     connect(temporizadorNivel,&QTimer::timeout,this,&VentanaJuego::actualizarTiempo);
 
@@ -71,7 +82,6 @@ VentanaJuego::VentanaJuego(){
 
 
     setFocusPolicy(Qt::StrongFocus);
-    showFullScreen();
     setFocus();
 }
 
@@ -115,9 +125,21 @@ void VentanaJuego::keyReleaseEvent(QKeyEvent* evento)
     }
     QGraphicsView::keyReleaseEvent(evento);
 }
+void VentanaJuego::drawBackground(QPainter* pintor, const QRectF&){
+    pintor->save();
+    pintor->resetTransform();
 
-void VentanaJuego::crearInterfaz()
-{
+    if (fondoEscalado.isNull()) {
+        pintor->fillRect(viewport()->rect(), Qt::black);
+    } else {
+        QRect destino(QPoint(0, 0), fondoEscalado.size());
+        destino.moveCenter(viewport()->rect().center());
+        pintor->drawPixmap(destino, fondoEscalado);
+    }
+
+    pintor->restore();
+}
+void VentanaJuego::crearInterfaz(int Panelx){
     if (escena == nullptr) {
         return;
     }
@@ -131,7 +153,7 @@ void VentanaJuego::crearInterfaz()
         itemReloj->setPixmap(imagenReloj.scaled( 200, 200, Qt::KeepAspectRatio, Qt::SmoothTransformation ) );
     }
 
-    itemReloj->setPos(960, 320);
+    itemReloj->setPos(Panelx, 320);
     itemReloj->setZValue(102);
     escena->addItem(itemReloj);
 
@@ -141,7 +163,9 @@ void VentanaJuego::crearInterfaz()
     textoTiempo = escena->addText("");
     textoTiempo->setDefaultTextColor(Qt::white);
     textoTiempo->setFont(QFont("Arial", 60, QFont::Bold));
-    textoTiempo->setPos(1150, 370);
+
+    textoTiempo->setPos(Panelx + 190, 370);
+
     textoTiempo->setZValue(102);
 
     textoVida = escena->addText("");
@@ -149,7 +173,9 @@ void VentanaJuego::crearInterfaz()
     textoVida->setFont(QFont("Arial", 12, QFont::Bold));
     textoVida->setPos(20, 45);
     textoVida->setZValue(102);
-    panelVida = new PanelVida(escena, 1000, 50);
+
+    panelVida = new PanelVida(escena, Panelx + 40, 50);
+
 
     actualizarInterfazVida();
 }
@@ -172,7 +198,7 @@ void VentanaJuego::actualizarPartida(){
     actualizarInterfazVida();
     if (controlador == nullptr || controlador->obtenerVidaActual() <= 0) {
         finalizarPartida(false);
-    } else if (controlador->obtenerCantidadEnemigos() == 0) {
+    } else if (controlador->victoriaAlcanzada()) {
         finalizarPartida(true);
     }
 
@@ -223,8 +249,7 @@ void VentanaJuego::finalizarPartida(bool victoria){
     if (estadoPartida != EstadoPartida::EnCurso) {
         return;
     }
-
-    estadoPartida = victoria? EstadoPartida::Victoria: EstadoPartida::Derrota;
+    estadoPartida = victoria ? EstadoPartida::Victoria : EstadoPartida::Derrota;
     if (controlador != nullptr) {
         if (victoria) {
             controlador->mostrarVictoriaJugador();
@@ -235,23 +260,13 @@ void VentanaJuego::finalizarPartida(bool victoria){
 
     emit solicitudEfecto(victoria ? "victoria" : "derrota");
 
-    if (temporizadorMovimiento != nullptr) {
-        temporizadorMovimiento->stop();
+    if (controlador != nullptr) {
+        controlador->bloquearEntrada();
     }
 
     detenerCronometro();
 
-    const QString titulo = victoria ? "¡Victoria!" : "¡Derrota!";
-    const QString mensaje = victoria
-        ? "¡Has superado el nivel!"
-        : "Se terminó la partida. ¡Inténtalo de nuevo!";
-    popoutResultado = new Popout(titulo, mensaje,
-                                 "Volver al menú principal", this);
-    connect(popoutResultado, &Popout::accionSolicitada,
-            this, &VentanaJuego::volverMenuSolicitado);
-    connect(popoutResultado, &QDialog::rejected,
-            this, &VentanaJuego::volverMenuSolicitado);
-    popoutResultado->open();
+    emit partidaFinalizada(victoria);
 }
 
 void VentanaJuego::iniciarCronometro(int segundos){
@@ -270,10 +285,9 @@ void VentanaJuego::detenerCronometro(){
     }
 
     if (itemReloj != nullptr) {
-        itemReloj->setPos(posicionBaseRelojX,posicionBaseRelojY);
+        itemReloj->setPos(posicionBaseRelojX, posicionBaseRelojY);
     }
 }
-
 void VentanaJuego::actualizarTiempo(){
     if (estadoPartida != EstadoPartida::EnCurso) {
         return;
@@ -289,16 +303,37 @@ void VentanaJuego::actualizarTiempo(){
 
     if (tiempoRestante == 0) {
         detenerCronometro();
-        finalizarPartida(false);
+
+        if (config.elitesAlAcabarTiempo && !elitesInvocados) {
+            elitesInvocados = true;
+            tiempoExtraActivo = true;
+            controlador->invocarElites(3);
+
+            tiempoRestante = 30;
+            if (textoTiempo != nullptr) {
+                textoTiempo->setPlainText(QString::fromStdString(std::to_string(tiempoRestante)));
+            }
+            if (temporizadorNivel != nullptr) {
+                temporizadorNivel->start(1000);
+            }
+        } else {
+            finalizarPartida(false);
+        }
     }
 }
-
 
 void VentanaJuego::resizeEvent(QResizeEvent* evento){
     QGraphicsView::resizeEvent(evento);
 
     if (btnAjustes != nullptr) {
         btnAjustes->move(width() - btnAjustes->width() - 20, 20);
+    }
+
+    if (escena != nullptr) {
+        fitInView(escena->sceneRect(), Qt::KeepAspectRatio);
+    }
+    if (!fondoPantalla.isNull()) {
+        fondoEscalado = fondoPantalla.scaled(viewport()->size(), Qt::KeepAspectRatioByExpanding,Qt::SmoothTransformation);
     }
 }
 
@@ -336,4 +371,18 @@ void VentanaJuego::reanudar(){
 
 
     setFocus();
+}
+
+
+void VentanaJuego::detenerTodo(){
+    if (temporizadorMovimiento != nullptr) {
+        temporizadorMovimiento->stop();
+    }
+    if (temporizadorNivel != nullptr) {
+        temporizadorNivel->stop();
+    }
+}
+
+bool VentanaJuego::tesoroRecogido() const {
+    return controlador != nullptr && controlador->tesoroRecogido();
 }

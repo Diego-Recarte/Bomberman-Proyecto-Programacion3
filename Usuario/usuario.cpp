@@ -40,3 +40,17 @@ void Usuario::establecerVolumenEfectos(int volumen){
     }
     volumenEfectos = volumen;
 }
+void Usuario::sumarNivel(int nivelPasado){
+    if (nivelPasado == nivel){
+       nivel++;
+    }
+
+}
+
+bool Usuario::sumarTrofeo(){
+    if (trofeos >= 16) {
+        return false;
+    }
+    ++trofeos;
+    return true;
+}

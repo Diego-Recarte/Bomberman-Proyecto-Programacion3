@@ -169,8 +169,9 @@ void GestorAudio::aplicarVolumenEfectos(){
         }
     }
 
-    QSoundEffect* simples[4] = {efectoBoton, efectoCura, efectoPortal, efectoCaja};
-    for (int i = 0; i < 4; ++i) {
+    QSoundEffect* simples[7] = {efectoBoton,efectoCura,efectoPortal,efectoCaja,efectoMasVida,efectoMasBombas,efectoVelocidad};
+
+    for (int i = 0; i < 7; ++i) {
         if (simples[i] != nullptr) {
             simples[i]->setVolume(volumenEfectos);
         }

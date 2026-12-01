@@ -192,18 +192,12 @@ void Jugador::recibirDanio(int cantidad)
     if (vidaActual < 0) {
         vidaActual = 0;
     }
-    cooldownDanioMs = 800;
+    cooldownDanioMs = duracionInmunidadMs;
 }
 
 void Jugador::recibirDanioPorExplosion(int cantidad)
 {
-    if (cantidad <= 0 || vidaActual <= 0) {
-        return;
-    }
-    vidaActual -= cantidad;
-    if (vidaActual < 0) {
-        vidaActual = 0;
-    }
+    recibirDanio(cantidad);
 }
 
 void Jugador::actualizarTemporizadores(int milisegundos)
@@ -312,4 +306,18 @@ bool Jugador::calcularCasillaInteraccion(int& fila,int& columna,int dx,int dy) c
     columna = puntoX / tamanoCelda;
 
     return true;
+}
+
+void Jugador::agregarVidaExtra(){
+    vidaMaxima++;
+    vidaActual++;
+}
+
+void Jugador::aumentarInmunidad(int milisegundos){
+    if (milisegundos > 0) {
+        duracionInmunidadMs += milisegundos;
+    }
+}
+void Jugador::aumentarAlcance(){
+    alcance++;
 }

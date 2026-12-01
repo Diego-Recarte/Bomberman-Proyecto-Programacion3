@@ -10,6 +10,7 @@ enum class TipoItem
     masVida,
     cura,
 
-    Portal
+    Portal,
+    Tesoro
 };
 #endif // TIPOITEM_H

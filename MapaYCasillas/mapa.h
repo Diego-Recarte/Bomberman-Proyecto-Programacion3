@@ -8,8 +8,8 @@ public:
 
 Mapa(int filas, int columnas, int tamanoCelda);
 ~Mapa();
-
-void crearMapa();
+bool colocarTesoroEnCaja();
+void crearMapa(int porcentajeCajas, int porcentajeFuertes);
 void dibujar(QGraphicsScene* escena, int tamanoJugador);
 bool esObstaculo(int fila, int columna) const;
 bool esPared(int fila, int columna) const;

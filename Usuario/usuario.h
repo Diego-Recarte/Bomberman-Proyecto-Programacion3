@@ -22,11 +22,13 @@ public:
     int obtenerNivel();
     int obtenerTrofeos();
     int obtenerPuntaje();
-
+    void sumarNivel(int nivelPasado);
+    bool sumarTrofeo();
     int obtenerVolumenMusica();
     int obtenerVolumenEfectos();
     void establecerVolumenMusica(int volumen);
     void establecerVolumenEfectos(int volumen);
+
 };
 
 #endif // USUARIO_H

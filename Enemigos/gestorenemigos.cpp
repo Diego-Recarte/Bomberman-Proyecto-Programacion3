@@ -8,7 +8,10 @@
 #include "jugador.h"
 #include "../Bombas/colabomba.h"
 #include <QGraphicsScene>
-
+#include "enemigoelite.h"
+#include "../MapaYCasillas/celda.h"
+#include "../Item/tipoitem.h"
+#include <cstdlib>
 GestorEnemigos::~GestorEnemigos()
 {
     while (primerosEnemigos != nullptr) {
@@ -26,27 +29,17 @@ GestorEnemigos::~GestorEnemigos()
     }
 }
 
-void GestorEnemigos::crearEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador,
-                                   int cantidad,  int tamJugador)
-{
+void GestorEnemigos::crearEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador,int cantidad,  int tamJugador){
     agregarEnemigos(mapa, escena, filaJugador, columnaJugador, cantidad, tamJugador);
 }
-void GestorEnemigos::crearEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador,
-                                   int aleatorio,int inteligente, int tamJugador, Jugador* jugador)
-{
-    agregarEnemigos(mapa, escena, filaJugador, columnaJugador, aleatorio,
-                    inteligente, tamJugador, jugador);
+void GestorEnemigos::crearEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador,int aleatorio,int inteligente, int tamJugador, Jugador* jugador){
+    agregarEnemigos(mapa, escena, filaJugador, columnaJugador, aleatorio,inteligente, tamJugador, jugador);
 }
-void GestorEnemigos::crearEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador,
-                                   int aleatorio,int inteligente,int fantasma, int tamJugador, Jugador* jugador)
-{
-    agregarEnemigos(mapa, escena, filaJugador, columnaJugador, aleatorio,
-                    inteligente, fantasma, tamJugador, jugador);
+void GestorEnemigos::crearEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador,int aleatorio,int inteligente,int fantasma, int tamJugador, Jugador* jugador){
+    agregarEnemigos(mapa, escena, filaJugador, columnaJugador, aleatorio,inteligente, fantasma, tamJugador, jugador);
 }
 
-int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
-                                    int filaJugador, int columnaJugador,
-                                    int cantidad, int tamJugador)
+int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador,int cantidad, int tamJugador)
 {
     if (mapa == nullptr || escena == nullptr || cantidad <= 0) {
         return 0;
@@ -67,10 +60,7 @@ int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
     return agregados;
 }
 
-int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
-                                    int filaJugador, int columnaJugador,
-                                    int aleatorio, int inteligente,
-                                    int tamJugador, Jugador* jugador)
+int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena, int filaJugador, int columnaJugador,int aleatorio, int inteligente, int tamJugador, Jugador* jugador)
 {
     if (mapa == nullptr || escena == nullptr || jugador == nullptr ||
         aleatorio < 0 || inteligente < 0 || aleatorio + inteligente <= 0) {
@@ -96,12 +86,7 @@ int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
     return agregados;
 }
 
-int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
-                                    int filaJugador, int columnaJugador,
-                                    int aleatorio, int inteligente,
-                                    int cantidadFantasmas, int tamJugador,
-                                    Jugador* jugador)
-{
+int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,int filaJugador, int columnaJugador, int aleatorio, int inteligente,int cantidadFantasmas, int tamJugador,Jugador* jugador){
     if (mapa == nullptr || escena == nullptr || jugador == nullptr ||
         aleatorio < 0 || inteligente < 0 || cantidadFantasmas < 0 ||
         aleatorio + inteligente + cantidadFantasmas <= 0) {
@@ -109,7 +94,7 @@ int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
     }
 
     int agregados = 0;
-    const int cantidadSolicitada = aleatorio + inteligente + cantidadFantasmas;
+    int cantidadSolicitada = aleatorio + inteligente + cantidadFantasmas;
     for (int fila = mapa->obtenerFilas() - 2;
          fila >= 1 && agregados < cantidadSolicitada; --fila) {
         for (int columna = mapa->obtenerColumnas() - 2;
@@ -126,8 +111,7 @@ int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
                 enemigo = new fantasma(mapa, escena, fila, columna, tamJugador);
                 --cantidadFantasmas;
             } else {
-                enemigo = new EnemigoPersecutor(mapa, escena, fila, columna,
-                                                tamJugador, jugador);
+                enemigo = new EnemigoPersecutor(mapa, escena, fila, columna,tamJugador, jugador);
                 --inteligente;
             }
             insertarEnemigo(enemigo);
@@ -136,8 +120,7 @@ int GestorEnemigos::agregarEnemigos(Mapa* mapa, QGraphicsScene* escena,
     }
     return agregados;
 }
-void GestorEnemigos::actualizar(int milisegundos, Jugador* jugador,
-                                const ColaBomba* bombas)
+void GestorEnemigos::actualizar(int milisegundos, Jugador* jugador,const ColaBomba* bombas)
 {
     NodoEnemigo* anterior = nullptr;
     NodoEnemigo* actual = primerosEnemigos;
@@ -241,33 +224,12 @@ void GestorEnemigos::eliminarImpactosDelEnemigo(const Enemigo* enemigo)
     }
 }
 
-int GestorEnemigos::obtenerCantidad() const
-{
+int GestorEnemigos::obtenerCantidad() const{
     return cantidadEnemigos;
 }
 
-bool GestorEnemigos::casillaDisponible(Mapa* mapa, int fila, int columna,
-                                       int filaJugador, int columnaJugador) const
-{
-    const bool estaEnOrilla = fila == 1 || fila == mapa->obtenerFilas() - 2 ||
-                              columna == 1 ||
-                              columna == mapa->obtenerColumnas() - 2;
-    if (!estaEnOrilla || fila == filaJugador || columna == columnaJugador ||
-        mapa->esObstaculo(fila, columna)) {
-        return false;
-    }
 
-    for (NodoEnemigo* actual = primerosEnemigos;
-         actual != nullptr; actual = actual->siguiente) {
-        if (actual->enemigo->estaEnCasilla(fila, columna)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-void GestorEnemigos::insertarEnemigo(Enemigo* enemigo)
-{
+void GestorEnemigos::insertarEnemigo(Enemigo* enemigo){
     if (enemigo == nullptr) {
         return;
     }
@@ -282,8 +244,7 @@ void GestorEnemigos::insertarEnemigo(Enemigo* enemigo)
     ++cantidadEnemigos;
 }
 
-void GestorEnemigos::eliminarEnemigo(NodoEnemigo* anterior,
-                                     NodoEnemigo* enemigo)
+void GestorEnemigos::eliminarEnemigo(NodoEnemigo* anterior, NodoEnemigo* enemigo)
 {
     if (enemigo == nullptr) {
         return;
@@ -297,7 +258,89 @@ void GestorEnemigos::eliminarEnemigo(NodoEnemigo* anterior,
         ultimosEnemigos = anterior;
     }
     eliminarImpactosDelEnemigo(enemigo->enemigo);
+    soltarBonificacion(enemigo->enemigo);
     delete enemigo->enemigo;
     delete enemigo;
     --cantidadEnemigos;
+}
+
+void GestorEnemigos::establecerSoltarBonificaciones(bool valor) {
+    soltarBonificaciones = valor;
+}
+
+
+bool GestorEnemigos::casillaDisponible(Mapa* mapa, int fila, int columna,int filaJugador, int columnaJugador) const{
+    int distancia = std::abs(fila - filaJugador) + std::abs(columna - columnaJugador);
+    if (distancia < 6 || mapa->esObstaculo(fila, columna)) return false;
+
+    for (NodoEnemigo* actual = primerosEnemigos; actual != nullptr; actual = actual->siguiente) {
+        if (actual->enemigo->estaEnCasilla(fila, columna)) return false;
+    }
+    return true;
+}
+
+int GestorEnemigos::obtenerCantidadNormales() const {
+    return cantidadEnemigos - cantidadElites;
+}
+
+int GestorEnemigos::agregarElites(Mapa* mapa, QGraphicsScene* escena, int filaJugador,int columnaJugador, int cantidad, int tamJugador, Jugador* jugador)
+{
+    if (mapa == nullptr || escena == nullptr || jugador == nullptr || cantidad <= 0) return 0;
+
+    int agregados = 0;
+    for (int fila = mapa->obtenerFilas() - 2; fila >= 1 && agregados < cantidad; --fila) {
+        for (int columna = mapa->obtenerColumnas() - 2; columna >= 1 && agregados < cantidad; --columna) {
+            if (!casillaDisponible(mapa, fila, columna, filaJugador, columnaJugador)) continue;
+            Enemigo* elite = new EnemigoElite(mapa, escena, fila, columna, tamJugador, jugador);
+            insertarEnemigo(elite);
+            elite->establecerVelocidad(9.0);
+            ++cantidadElites;
+            ++agregados;
+        }
+    }
+    return agregados;
+}
+
+void GestorEnemigos::soltarBonificacion(const Enemigo* e){
+    if (e == enemigoTesoro) {
+        enemigoTesoro = nullptr;
+
+        const int f = e->obtenerFila();
+        const int c = e->obtenerColumna();
+        Celda* destino = e->mapa->obtenerCelda(f, c);
+
+        if (destino == nullptr || destino->obtenerItem() == TipoItem::Portal) {
+            const int df[4] = {-1, 1, 0, 0};
+            const int dc[4] = {0, 0, -1, 1};
+            destino = nullptr;
+            for (int i = 0; i < 4 && destino == nullptr; ++i) {
+                Celda* vecina = e->mapa->obtenerCelda(f + df[i], c + dc[i]);
+                if (vecina != nullptr && vecina->obtenerTipo() == Tipo::vacio
+                    && vecina->obtenerItem() == TipoItem::Ninguno) {
+                    destino = vecina;
+                }
+            }
+        }
+
+        if (destino != nullptr) {
+            destino->colocarItem(TipoItem::Tesoro);
+        }
+        return;
+    }
+}
+
+
+bool GestorEnemigos::asignarTesoroAleatorio(){
+    if (cantidadEnemigos <= 0) return false;
+
+    int elegido = rand() % cantidadEnemigos;
+    NodoEnemigo* actual = primerosEnemigos;
+    while (actual != nullptr && elegido > 0) {
+        actual = actual->siguiente;
+        --elegido;
+    }
+    if (actual == nullptr) return false;
+
+    enemigoTesoro = actual->enemigo;
+    return true;
 }

@@ -9,10 +9,8 @@ Mapa::Mapa(int filas, int columnas, int tamanoCelda){
 
 Mapa::~Mapa()
 {
-    if (mapa != nullptr)
-    {
-        for (int fila = 0; fila < filas; fila++)
-        {
+    if (mapa != nullptr){
+        for (int fila = 0; fila < filas; fila++){
             delete[] mapa[fila];
         }
 
@@ -20,14 +18,8 @@ Mapa::~Mapa()
     }
 }
 
-void Mapa::crearMapa()
-{
-    if (mapa != nullptr || filas <= 0 || columnas <= 0)
-    {
-        return;
-    }
-
-    srand(time(NULL));
+void Mapa::crearMapa(int porcentajeCajas, int porcentajeFuertes){
+    if (mapa != nullptr || filas <= 0 || columnas <= 0) return;
 
     mapa = new Celda*[filas]{};
 
@@ -36,48 +28,58 @@ void Mapa::crearMapa()
 
         for (int columna = 0; columna < columnas; columna++){
             bool contorno = fila == 0 || fila == filas - 1 || columna == 0 || columna == columnas - 1;
-            bool pilar = fila % 2 == 0 and columna % 2 == 0;
-            bool obstaculo = (fila % 2 == 1 || columna % 2 == 1) and !(fila <= 2 and columna <= 2);
-            bool resultado = (rand() % 100 < 30);
+            bool pilar = fila % 2 == 0 && columna % 2 == 0;
+            bool zonaInicio = fila <= 2 && columna <= 2;
 
-            if (contorno || pilar)
-            {
+            if (contorno || pilar) {
                 mapa[fila][columna] = Celda(Tipo::pared);
+            } else if (!zonaInicio && rand() % 100 < porcentajeCajas) {
+                bool fuerte = rand() % 100 < porcentajeFuertes;
+                mapa[fila][columna] = Celda(fuerte ? Tipo::cajaFuerte : Tipo::caja);
             }
-            else if (obstaculo and resultado)
-            {
-                mapa[fila][columna] = Celda(Tipo::caja);
 
-            }
-            if(mapa[fila][columna].obtenerTipo() == caja){
-                int num = rand() % 10 + 1;
-                switch(num){
-                case 1:
+            if (mapa[fila][columna].esDestructible()) {
+                switch (rand() % 10 + 1) {
+
+                case 1:{
                     mapa[fila][columna].asignarItem(TipoItem::Alcance);
                     break;
-                case 2:
+                }
+                case 2:{
                     mapa[fila][columna].asignarItem(TipoItem::masVida);
                     break;
-                case 3:
-                    mapa[fila][columna].asignarItem(TipoItem::Velocidad);
-                    break;
-                case 4:
-                    mapa[fila][columna].asignarItem(TipoItem::BombaExtra);
-                    break;
-                case 5:
-                    mapa[fila][columna].asignarItem(TipoItem::cura);
-                    break;
-                default:
-                    mapa[fila][columna].asignarItem(TipoItem::Ninguno);
-                    break;
-
                 }
-
+                case 3:{
+                        mapa[fila][columna].asignarItem(TipoItem::Velocidad);
+                    break;
+                }
+                case 4:{
+                        mapa[fila][columna].asignarItem(TipoItem::BombaExtra);
+                    break;
+                }
+                case 5:{
+                        mapa[fila][columna].asignarItem(TipoItem::cura);
+                    break;
+                }
+                default: break;
+                }
             }
-
-
-
         }
+    }
+
+    int totalCajas = 0;
+    for (int f = 0; f < filas; f++)
+        for (int c = 0; c < columnas; c++)
+            if (mapa[f][c].esDestructible()) ++totalCajas;
+
+    if (totalCajas > 0) {
+        int elegida = rand() % totalCajas;
+        for (int f = 0; f < filas; f++)
+            for (int c = 0; c < columnas; c++)
+                if (mapa[f][c].esDestructible()) {
+                    if (elegida == 0) { mapa[f][c].asignarItem(TipoItem::Portal); return; }
+                    --elegida;
+                }
     }
 }
 
@@ -120,8 +122,7 @@ Celda* Mapa::obtenerCelda(int fila, int columna)
     return &mapa[fila][columna];
 }
 
-int Mapa::obtenerFilas() const
-{
+int Mapa::obtenerFilas() const{
     return filas;
 }
 
@@ -146,4 +147,28 @@ void Mapa::dibujar(QGraphicsScene* escena, int tamanoJugador)
             mapa[fila][columna].dibujar(escena, columna * tamanoCelda,fila * tamanoCelda, tamanoCelda, tamanoJugador);
         }
     }
+}
+
+
+bool Mapa::colocarTesoroEnCaja(){
+    if (mapa == nullptr) return false;
+
+    int total = 0;
+    for (int f = 0; f < filas; f++)
+        for (int c = 0; c < columnas; c++)
+            if (mapa[f][c].esDestructible() && mapa[f][c].obtenerItem() != TipoItem::Portal) ++total;
+
+    if (total == 0) return false;
+
+    int elegida = rand() % total;
+    for (int f = 0; f < filas; f++)
+        for (int c = 0; c < columnas; c++)
+            if (mapa[f][c].esDestructible() && mapa[f][c].obtenerItem() != TipoItem::Portal) {
+                if (elegida == 0) {
+                    mapa[f][c].asignarItem(TipoItem::Tesoro);
+                    return true;
+                }
+                --elegida;
+            }
+    return false;
 }

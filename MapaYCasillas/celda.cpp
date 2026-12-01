@@ -204,6 +204,18 @@ void Celda::dibujar(QGraphicsScene* escena,int x,int y,int tamanoCelda,int taman
             }
             break;
         }
+        case TipoItem::Tesoro:{
+
+            static const QPixmap imagenTesoro(":/cofre");
+            if (imagenTesoro.isNull()){
+                relleno = QBrush(Qt::yellow);
+            }else{
+                const QPixmap imagenAjustada = imagenTesoro.scaled(tamanoJugador* 2,tamanoJugador* 2,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+                relleno = QBrush(imagenAjustada);
+            }
+            break;
+
+        }
         case TipoItem::Ninguno:{
 
             break;
@@ -222,7 +234,11 @@ void Celda::dibujar(QGraphicsScene* escena,int x,int y,int tamanoCelda,int taman
 
         forma = escena->addRect(0,0,tamanoItem,tamanoItem,QPen(Qt::NoPen),relleno);
 
-        forma->setPos(x + desplazamiento,y + desplazamiento);
+        if (TipoItem::Tesoro== item){
+           forma->setPos(x + desplazamiento,y + (desplazamiento*1.1));
+        }else{
+            forma->setPos(x + desplazamiento,y + desplazamiento);
+        }
         forma->setZValue(-0.5);
     }
     else{
@@ -273,4 +289,22 @@ void Celda::consumirItem(){
 
     item = TipoItem::Ninguno;
     itemDisponible = false;
+}
+
+
+void Celda::colocarItem(TipoItem nuevo){
+    if (tipo != Tipo::vacio) return;
+
+    if (forma != nullptr) {
+        if (forma->scene() != nullptr) forma->scene()->removeItem(forma);
+        delete forma;
+        forma = nullptr;
+    }
+
+    item = nuevo;
+    itemDisponible = true;
+
+    if (escenaActual != nullptr) {
+        dibujar(escenaActual, posicionX, posicionY, tamanoCeldaActual, tamanoJugadorActual);
+    }
 }

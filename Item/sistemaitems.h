@@ -4,8 +4,7 @@
 class Jugador;
 class Mapa;
 
-class SistemaItems
-{
+class SistemaItems{
 public:
     void configurar(Mapa* mapa, Jugador* jugador, int tamanoJugador);
     void actualizar();
@@ -14,6 +13,8 @@ public:
     bool consumirSonidoItemCura();
     bool consumirSonidoItemMasVida();
     bool consumirSonidoPortal();
+    bool esjugadorEnPortal() const;
+    bool tesoroObtenido() const;
 
 private:
     Mapa* mapa = nullptr;
@@ -26,6 +27,7 @@ private:
     bool sonidoMasVidaPendiente = false;
     bool sonidoPortalPendiente = false;
     bool jugadorSobrePortal = false;
+    bool tesoroEnMano = false;
 
 };
 
