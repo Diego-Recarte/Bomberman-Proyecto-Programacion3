@@ -1,7 +1,7 @@
 #include "gestoraudio.h"
 #include <QUrl>
 #include <QMetaObject>
-#include <QDebug>
+
 
 
 GestorAudio::GestorAudio(QObject* padre): QObject(padre){
@@ -71,7 +71,7 @@ void GestorAudio::sonarExplosion(){
 }
 
 void GestorAudio::sonarDano(){
-    qDebug() << "3: sonarDano ejecutado";
+
     reproducirGrupo(grupoDano, indiceDano);
 }
 
