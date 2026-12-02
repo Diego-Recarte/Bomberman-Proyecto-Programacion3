@@ -1,4 +1,5 @@
 #include "mapa.h"
+#include <algorithm>
 
 
 Mapa::Mapa(int filas, int columnas, int tamanoCelda){
@@ -18,8 +19,34 @@ Mapa::~Mapa()
     }
 }
 
-void Mapa::crearMapa(int porcentajeCajas, int porcentajeFuertes){
+QPoint Mapa::puntoSpawn(int indice) const {
+    if (indice >= 0 && indice < puntosSpawns.size()) return puntosSpawns.at(indice);
+    const QPoint puntos[5] = {
+        QPoint(1, 1),
+        QPoint(columnas - 2, 1),
+        QPoint(1, filas - 2),
+        QPoint(columnas - 2, filas - 2),
+        QPoint(columnas / 2, filas / 2 - 1)
+    };
+    return puntos[std::clamp(indice, 0, 4)];
+}
+
+QPoint Mapa::obtenerPuntoSpawn(int indice) const {
+    return puntoSpawn(indice);
+}
+
+bool Mapa::zonaSpawn(int fila, int columna) const {
+    for (int indice = 0; indice < cantidadSpawns; ++indice) {
+        const QPoint centro = puntoSpawn(indice);
+        if (qAbs(fila - centro.y()) <= 2 && qAbs(columna - centro.x()) <= 2) return true;
+    }
+    return false;
+}
+
+void Mapa::crearMapa(int porcentajeCajas, int porcentajeFuertes, int cantidadSpawns){
     if (mapa != nullptr || filas <= 0 || columnas <= 0) return;
+    this->cantidadSpawns = std::clamp(cantidadSpawns, 1, 5);
+    generarPuntosSpawn();
 
     mapa = new Celda*[filas]{};
 
@@ -29,9 +56,12 @@ void Mapa::crearMapa(int porcentajeCajas, int porcentajeFuertes){
         for (int columna = 0; columna < columnas; columna++){
             bool contorno = fila == 0 || fila == filas - 1 || columna == 0 || columna == columnas - 1;
             bool pilar = fila % 2 == 0 && columna % 2 == 0;
-            bool zonaInicio = fila <= 2 && columna <= 2;
+            bool zonaInicio = this->cantidadSpawns == 1
+                ? fila <= 2 && columna <= 2
+                : zonaSpawn(fila, columna);
 
-            if (contorno || pilar) {
+            const bool limpiarSpawn = this->cantidadSpawns > 1 && zonaInicio;
+            if (contorno || (pilar && !limpiarSpawn)) {
                 mapa[fila][columna] = Celda(Tipo::pared);
             } else if (!zonaInicio && rand() % 100 < porcentajeCajas) {
                 bool fuerte = rand() % 100 < porcentajeFuertes;
@@ -80,6 +110,42 @@ void Mapa::crearMapa(int porcentajeCajas, int porcentajeFuertes){
                     if (elegida == 0) { mapa[f][c].asignarItem(TipoItem::Portal); return; }
                     --elegida;
                 }
+    }
+}
+
+void Mapa::generarPuntosSpawn() {
+    puntosSpawns.clear();
+    if (cantidadSpawns <= 1) {
+        puntosSpawns.append(QPoint(1, 1));
+        return;
+    }
+
+    const int margen = 3;
+    const int anchoDisponible = columnas - 2 * margen;
+    const int altoDisponible = filas - 2 * margen;
+    if (anchoDisponible <= 0 || altoDisponible <= 0) return;
+
+    const int intentosMaximos = 2000;
+    for (int intento = 0; intento < intentosMaximos && puntosSpawns.size() < cantidadSpawns; ++intento) {
+        const int columna = margen + rand() % anchoDisponible;
+        const int fila = margen + rand() % altoDisponible;
+        const QPoint candidata(columna, fila);
+        bool suficientementeSeparada = true;
+        for (const QPoint& existente : puntosSpawns) {
+            if (qAbs(candidata.x() - existente.x()) + qAbs(candidata.y() - existente.y()) < 8) {
+                suficientementeSeparada = false;
+                break;
+            }
+        }
+        if (suficientementeSeparada) puntosSpawns.append(candidata);
+    }
+
+    const QPoint respaldo[5] = {
+        QPoint(3, 3), QPoint(columnas - 4, 3), QPoint(3, filas - 4),
+        QPoint(columnas - 4, filas - 4), QPoint(columnas / 2, filas / 2)
+    };
+    for (int i = 0; puntosSpawns.size() < cantidadSpawns && i < 5; ++i) {
+        if (!puntosSpawns.contains(respaldo[i])) puntosSpawns.append(respaldo[i]);
     }
 }
 

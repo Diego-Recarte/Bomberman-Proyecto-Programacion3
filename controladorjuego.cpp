@@ -2,13 +2,22 @@
 #include "MapaYCasillas/celda.h"
 #include <QGraphicsScene>
 #include <QKeyEvent>
+#include <QList>
+#include <QtGlobal>
+#include <algorithm>
+#include <cstdlib>
 #include "mejoras.h"
 
 ControladorJuego::ControladorJuego(QGraphicsScene* escena, const NivelConfiguracion& config): escena(escena), config(config){
     if (this->escena == nullptr) return;
 
+    if (config.cooperativo && config.semilla != 0) {
+        srand(config.semilla);
+    }
+
     mapa = new Mapa(config.filas, config.columnas, 70);
-    mapa->crearMapa(config.porcentajeCajas, config.porcentajeFuertes);
+    mapa->crearMapa(config.porcentajeCajas, config.porcentajeFuertes,
+                    config.cooperativo ? std::clamp(config.cantidadJugadores, 1, 5) : 1);
 
 
     bool tesoroEnCaja = (config.numero == 0 && rand() % 2 == 0);
@@ -22,7 +31,16 @@ ControladorJuego::ControladorJuego(QGraphicsScene* escena, const NivelConfigurac
     animador.configurar(jugador->obtenerFigura(), ":/bomberman", tamanoJugador*3);
 
     enemigos.establecerSoltarBonificaciones(config.enemigosSueltanItems);
-    enemigos.crearEnemigos(mapa, escena, jugador->obtenerFilaActual(), jugador->obtenerColumnaActual(),config.enemigosBasicos, config.enemigosPersecucion, config.enemigosEspectrales, tamanoJugador, jugador);
+    if (config.cooperativo) {
+        QList<QPoint> spawns;
+        const int participantes = std::clamp(config.cantidadJugadores, 1, 5);
+        for (int indice = 0; indice < participantes; ++indice) {
+            spawns.append(mapa->obtenerPuntoSpawn(indice));
+        }
+        enemigos.agregarOleadaCooperativa(mapa, escena, spawns, participantes, 1, tamanoJugador, jugador);
+    } else {
+        enemigos.crearEnemigos(mapa, escena, jugador->obtenerFilaActual(), jugador->obtenerColumnaActual(),config.enemigosBasicos, config.enemigosPersecucion, config.enemigosEspectrales, tamanoJugador, jugador);
+    }
     if (config.numero == 0 && !tesoroEnCaja) {
         enemigos.asignarTesoroAleatorio();
     }
@@ -32,6 +50,9 @@ ControladorJuego::ControladorJuego(QGraphicsScene* escena, const NivelConfigurac
 }
 
 bool ControladorJuego::victoriaAlcanzada() const {
+    if (modoCooperativo) {
+        return sistemaItems.esjugadorEnPortal();
+    }
     if (config.numero == 0) {
         return sistemaItems.esjugadorEnPortal();
     }
@@ -84,7 +105,15 @@ bool ControladorJuego::procesarTeclaPresionada(QKeyEvent* evento){
     }
     if (evento->key() == Qt::Key_Space) {
         if (!evento->isAutoRepeat()) {
+            const int bombasAntes = jugador->obtenerBombas().obtenerCantidad();
             sistemaBombas.colocarBomba();
+            if (modoCooperativo && jugador->obtenerBombas().obtenerCantidad() > bombasAntes) {
+                const QPointF posicion = jugador->obtenerFigura()->pos();
+                bombaCooperativaX = qRound(posicion.x());
+                bombaCooperativaY = qRound(posicion.y());
+                bombaCooperativaAlcance = jugador->obtenerAlcance();
+                bombaCooperativaPendiente = true;
+            }
         }
         return true;
     }
@@ -195,4 +224,57 @@ void ControladorJuego::aplicarMejoras(){
 
 PilaItem& ControladorJuego::obtenerItems(){
     return jugador->obtenerItems();
+}
+
+QPointF ControladorJuego::obtenerPosicionJugador() const {
+    return jugador != nullptr && jugador->obtenerFigura() != nullptr
+        ? jugador->obtenerFigura()->pos() : QPointF();
+}
+
+void ControladorJuego::establecerModoCooperativo(bool activo) {
+    modoCooperativo = activo;
+}
+
+void ControladorJuego::establecerPuntoSpawn(int indice) {
+    if (!modoCooperativo || mapa == nullptr || jugador == nullptr || jugador->obtenerFigura() == nullptr) return;
+    const QPoint spawn = mapa->obtenerPuntoSpawn(std::clamp(indice, 0, 4));
+    const int celda = mapa->obtenerTamanoCelda();
+    jugador->obtenerFigura()->setPos(spawn.x() * celda + (celda - tamanoJugador) / 2,
+                                     spawn.y() * celda + (celda - tamanoJugador) / 2);
+}
+
+QPointF ControladorJuego::obtenerPosicionSpawn(int indice) const {
+    if (mapa == nullptr) return QPointF();
+    const QPoint spawn = mapa->obtenerPuntoSpawn(std::clamp(indice, 0, 4));
+    const int celda = mapa->obtenerTamanoCelda();
+    return QPointF(spawn.x() * celda + (celda - tamanoJugador) / 2,
+                   spawn.y() * celda + (celda - tamanoJugador) / 2);
+}
+
+int ControladorJuego::agregarOleadaCooperativa(int numeroOleada, const QList<QPoint>& posicionesJugadores) {
+    if (!modoCooperativo || mapa == nullptr || jugador == nullptr || numeroOleada <= 0) return 0;
+    if (config.semilla != 0) {
+        const quint32 semillaOleada = config.semilla ^ (0x9e3779b9u * static_cast<quint32>(numeroOleada));
+        srand(semillaOleada);
+    }
+    return enemigos.agregarOleadaCooperativa(mapa, escena, posicionesJugadores,
+        std::clamp(config.cantidadJugadores, 1, 5), numeroOleada, tamanoJugador, jugador);
+}
+
+bool ControladorJuego::consumirBombaCooperativa(int& x, int& y, int& alcance) {
+    if (!bombaCooperativaPendiente) return false;
+    bombaCooperativaPendiente = false;
+    x = bombaCooperativaX;
+    y = bombaCooperativaY;
+    alcance = bombaCooperativaAlcance;
+    return true;
+}
+
+bool ControladorJuego::colocarBombaRemota(int x, int y, int alcance, int duracionMs) {
+    if (!modoCooperativo || jugador == nullptr || mapa == nullptr || escena == nullptr
+        || alcance <= 0 || duracionMs <= 0 || x < 0 || y < 0
+        || x >= mapa->obtenerColumnas() * mapa->obtenerTamanoCelda()
+        || y >= mapa->obtenerFilas() * mapa->obtenerTamanoCelda()) return false;
+    return jugador->obtenerBombas().agregar(y, x, duracionMs, alcance, escena,
+                                             mapa->obtenerTamanoCelda(), tamanoJugador);
 }

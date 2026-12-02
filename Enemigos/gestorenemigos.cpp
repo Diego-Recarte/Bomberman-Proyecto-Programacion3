@@ -12,6 +12,8 @@
 #include "../MapaYCasillas/celda.h"
 #include "../Item/tipoitem.h"
 #include <cstdlib>
+#include <algorithm>
+#include <vector>
 GestorEnemigos::~GestorEnemigos()
 {
     while (primerosEnemigos != nullptr) {
@@ -343,4 +345,58 @@ bool GestorEnemigos::asignarTesoroAleatorio(){
 
     enemigoTesoro = actual->enemigo;
     return true;
+}
+
+int GestorEnemigos::agregarOleadaCooperativa(
+    Mapa* mapa, QGraphicsScene* escena, const QList<QPoint>& posicionesJugadores,
+    int cantidadJugadores, int numeroOleada, int tamJugador, Jugador* objetivoEnemigo)
+{
+    if (mapa == nullptr || escena == nullptr || posicionesJugadores.isEmpty()
+        || tamJugador <= 0 || numeroOleada <= 0) return 0;
+
+    const int jugadores = std::clamp(cantidadJugadores, 1, 5);
+    const int solicitados = jugadores * 2 + (numeroOleada - 1) * qMax(1, jugadores / 2);
+    const int perseguidoresSolicitados = numeroOleada >= 2 ? qMax(1, numeroOleada - 1) : 0;
+    const int fantasmasSolicitados = numeroOleada >= 3 ? qMax(1, jugadores / 2) : 0;
+    std::vector<QPoint> candidatas;
+
+    for (int fila = 1; fila < mapa->obtenerFilas() - 1; ++fila) {
+        for (int columna = 1; columna < mapa->obtenerColumnas() - 1; ++columna) {
+            if (mapa->esObstaculo(fila, columna)) continue;
+            bool lejos = true;
+            for (const QPoint& jugador : posicionesJugadores) {
+                if (qAbs(fila - jugador.y()) + qAbs(columna - jugador.x()) <= 4) {
+                    lejos = false;
+                    break;
+                }
+            }
+            if (!lejos) continue;
+            bool ocupada = false;
+            for (NodoEnemigo* actual = primerosEnemigos; actual != nullptr; actual = actual->siguiente) {
+                if (actual->enemigo->estaEnCasilla(fila, columna)) { ocupada = true; break; }
+            }
+            if (!ocupada) candidatas.emplace_back(columna, fila);
+        }
+    }
+
+    for (int i = static_cast<int>(candidatas.size()) - 1; i > 0; --i) {
+        const int j = rand() % (i + 1);
+        std::swap(candidatas[static_cast<size_t>(i)], candidatas[static_cast<size_t>(j)]);
+    }
+
+    const int total = qMin(solicitados, static_cast<int>(candidatas.size()));
+    int agregados = 0;
+    for (; agregados < total; ++agregados) {
+        const QPoint casilla = candidatas[static_cast<size_t>(agregados)];
+        Enemigo* nuevo = nullptr;
+        if (agregados < fantasmasSolicitados) {
+            nuevo = new fantasma(mapa, escena, casilla.y(), casilla.x(), tamJugador);
+        } else if (agregados < fantasmasSolicitados + perseguidoresSolicitados && objetivoEnemigo != nullptr) {
+            nuevo = new EnemigoPersecutor(mapa, escena, casilla.y(), casilla.x(), tamJugador, objetivoEnemigo);
+        } else {
+            nuevo = new Enemigo(mapa, escena, casilla.y(), casilla.x(), tamJugador);
+        }
+        insertarEnemigo(nuevo);
+    }
+    return agregados;
 }

@@ -23,7 +23,7 @@ VentanaModoUnJugador::VentanaModoUnJugador(QWidget* padre) : QWidget(padre){
     btnUnJugador->setFixedSize(350, 70);
     btnUnJugador->setStyleSheet("font-size: 20px; background-color: #27ae60; color: white; border-radius: 10px;");
 
-    btnDosJugadores = new QPushButton("2. Dos jugadores", this);
+    btnDosJugadores = new QPushButton("2. Cooperativo en red", this);
     btnDosJugadores->setFixedSize(350, 70);
     btnDosJugadores->setStyleSheet("font-size: 20px; background-color: #2980b9; color: white; border-radius: 10px;");
 

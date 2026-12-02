@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia Network)
 
 add_executable(${PROJECT_NAME}
     controladorjuego.h controladorjuego.cpp
@@ -35,6 +35,9 @@ add_executable(${PROJECT_NAME}
     Enemigos/enemigoAleatorio.h Enemigos/enemigoAleatorio.cpp
     Enemigos/gestorenemigos.h Enemigos/gestorenemigos.cpp Enemigos/nodoenemigo.h
     Recursos.qrc
+    Sockets/descubridorred.h Sockets/descubridorred.cpp
+    Sockets/clientesockets.h Sockets/clientesockets.cpp
+    Sockets/gestorsockets.h Sockets/gestorsockets.cpp
     panelvida.h panelvida.cpp
 
     Enemigos/enemigoPersecutor.h Enemigos/enemigoPersecutor.cpp
@@ -58,8 +61,10 @@ add_executable(${PROJECT_NAME}
     Ventanas/ventanamodounjugador.h Ventanas/ventanamodounjugador.cpp
     Ventanas/ventanacazafortuna.h Ventanas/ventanacazafortuna.cpp
     Ventanas/ventanatipojuego.h Ventanas/ventanatipojuego.cpp
+    Ventanas/ventanacooperativo.h Ventanas/ventanacooperativo.cpp
     Ventanas/ventanaranking.h Ventanas/ventanaranking.cpp
     Ventanas/ventanaajustes.h Ventanas/ventanaajustes.cpp
+    Ventanas/ventanainstrucciones.h Ventanas/ventanainstrucciones.cpp
 
     nivel.h nivel.cpp
     gestoraudio.h gestoraudio.cpp
@@ -71,7 +76,7 @@ add_executable(${PROJECT_NAME}
     paneltrofeos.h paneltrofeos.cpp
     mejoras.h mejoras.cpp
     panelitems.h panelitems.cpp
-    ventanainstrucciones.h ventanainstrucciones.cpp
+
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
@@ -88,6 +93,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt6::Widgets
     Qt6::Multimedia
+    Qt6::Network
 )
 
 include(GNUInstallDirs)

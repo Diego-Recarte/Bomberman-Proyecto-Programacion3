@@ -7,6 +7,11 @@
 #include <QKeyEvent>
 #include "nivel.h"
 #include <QTimer>
+#include <QHash>
+#include <QElapsedTimer>
+#include <QStringList>
+#include <QList>
+#include <QPoint>
 
 
 class QPushButton;
@@ -31,6 +36,8 @@ public:
     void reanudar();
     void detenerTodo();
     bool tesoroRecogido() const;
+    void configurarCooperativo(const QStringList& jugadores, const QString& usuarioLocal);
+    void procesarEventoCooperativo(const QString& envelopeJson);
 
 
 
@@ -44,6 +51,7 @@ signals:
     void solicitudEfecto(const QString& nombre);
     void volverMenuSolicitado();
     void partidaFinalizada(bool victoria);
+    void eventoCooperativoSolicitado(const QString& eventoJson);
 
 
 
@@ -100,6 +108,15 @@ private:
     QPixmap fondoPantalla;
     QPixmap fondoEscalado;
     bool tiempoExtraActivo = false;
+    QStringList jugadoresCooperativos;
+    QString usuarioCooperativoLocal;
+    QHash<QString, QGraphicsRectItem*> avataresRemotos;
+    QHash<QString, int> indicesJugadores;
+    QElapsedTimer relojPosicionCooperativa;
+    bool cooperativoActivo = false;
+    bool procesandoResultadoCooperativoRemoto = false;
+    void publicarPosicionCooperativa();
+    QList<QPoint> obtenerPosicionesJugadoresEnCasillas() const;
 
 
 

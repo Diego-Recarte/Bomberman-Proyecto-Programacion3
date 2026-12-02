@@ -2,6 +2,7 @@
 #define NIVEL_H
 #include <string>
 #include <QString>
+#include <QtGlobal>
 
 struct NivelConfiguracion{
     int numero = 1;
@@ -19,6 +20,9 @@ struct NivelConfiguracion{
     bool enemigosSueltanItems = false;
     int trofeosJugador = 0;
     QString musica = ":/musicanivel1";
+    bool cooperativo = false;
+    int cantidadJugadores = 1;
+    quint32 semilla = 0;
 
 
 
@@ -33,6 +37,7 @@ class Nivel{
 public :
         static NivelConfiguracion crear(int numero);
         static NivelConfiguracion crearAleatorio();
+        static NivelConfiguracion crearCooperativo(int cantidadJugadores, quint32 semilla);
 
 };
 

@@ -1,6 +1,7 @@
 #include "ventanajuego.h"
 #include "controladorjuego.h"
 #include <QBrush>
+#include <QColor>
 #include <QFont>
 #include <QGraphicsTextItem>
 #include <QPen>
@@ -11,6 +12,12 @@
 #include <QPushButton>
 #include <QIcon>
 #include <QResizeEvent>
+#include <QElapsedTimer>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
+#include <QDateTime>
+#include <algorithm>
 
 VentanaJuego::VentanaJuego(const NivelConfiguracion& config) : config(config){
      setWindowTitle("Bomberman - Mi primera ventana");
@@ -111,6 +118,17 @@ void VentanaJuego::keyPressEvent(QKeyEvent* evento){
         return;
     }
     if (controlador->procesarTeclaPresionada(evento)) {
+        if (cooperativoActivo) {
+            int x = 0, y = 0, alcance = 0;
+            if (controlador->consumirBombaCooperativa(x, y, alcance)) {
+                const QJsonObject bomba{{QStringLiteral("accion"), QStringLiteral("bomba")},
+                                        {QStringLiteral("x"), x}, {QStringLiteral("y"), y},
+                                        {QStringLiteral("alcance"), alcance},
+                                        {QStringLiteral("duracionMs"), 3000},
+                                        {QStringLiteral("timestamp"), QDateTime::currentMSecsSinceEpoch()}};
+                emit eventoCooperativoSolicitado(QString::fromUtf8(QJsonDocument(bomba).toJson(QJsonDocument::Compact)));
+            }
+        }
         evento->accept();
         return;
     }
@@ -190,6 +208,7 @@ void VentanaJuego::actualizarPartida(){
     }
     if (controlador != nullptr) {
         controlador->actualizar(16);
+        publicarPosicionCooperativa();
 
         if (controlador->consumirSonidoBombaColocada()) {
             emit solicitudEfecto("sonarPonerBomba");
@@ -259,6 +278,11 @@ void VentanaJuego::finalizarPartida(bool victoria){
         return;
     }
     estadoPartida = victoria ? EstadoPartida::Victoria : EstadoPartida::Derrota;
+    if (cooperativoActivo && victoria && !procesandoResultadoCooperativoRemoto) {
+        const QJsonObject resultado{{QStringLiteral("accion"), QStringLiteral("resultado")},
+                                    {QStringLiteral("victoria"), true}};
+        emit eventoCooperativoSolicitado(QString::fromUtf8(QJsonDocument(resultado).toJson(QJsonDocument::Compact)));
+    }
     if (controlador != nullptr) {
         if (victoria) {
             controlador->mostrarVictoriaJugador();
@@ -280,8 +304,9 @@ void VentanaJuego::finalizarPartida(bool victoria){
 
 void VentanaJuego::iniciarCronometro(int segundos){
     tiempoRestante = segundos;
-
-    actualizarTiempo();
+    if (textoTiempo != nullptr) {
+        textoTiempo->setPlainText(QString::fromStdString(std::to_string(tiempoRestante)));
+    }
 
     if (temporizadorNivel != nullptr) {
         temporizadorNivel->start(1000);
@@ -308,6 +333,12 @@ void VentanaJuego::actualizarTiempo(){
 
     if (textoTiempo != nullptr) {
         textoTiempo->setPlainText(QString::fromStdString(std::to_string(tiempoRestante)));
+    }
+
+    if (cooperativoActivo && config.tiempoSegundos - tiempoRestante > 0
+        && (config.tiempoSegundos - tiempoRestante) % 60 == 0 && controlador != nullptr) {
+        const int oleada = (config.tiempoSegundos - tiempoRestante) / 60;
+        controlador->agregarOleadaCooperativa(oleada, obtenerPosicionesJugadoresEnCasillas());
     }
 
     if (tiempoRestante == 0) {
@@ -394,4 +425,114 @@ void VentanaJuego::detenerTodo(){
 
 bool VentanaJuego::tesoroRecogido() const {
     return controlador != nullptr && controlador->tesoroRecogido();
+}
+
+void VentanaJuego::configurarCooperativo(const QStringList& jugadores, const QString& usuarioLocal) {
+    jugadoresCooperativos = jugadores.mid(0, 5);
+    usuarioCooperativoLocal = usuarioLocal;
+    cooperativoActivo = !usuarioCooperativoLocal.isEmpty() && jugadoresCooperativos.size() > 1;
+    if (controlador != nullptr) controlador->establecerModoCooperativo(cooperativoActivo);
+    if (!cooperativoActivo) return;
+
+    config.tiempoSegundos = 300;
+    detenerCronometro();
+    iniciarCronometro(300);
+
+    const QColor colores[] = {QColor("#e74c3c"), QColor("#3498db"), QColor("#2ecc71"), QColor("#f1c40f"), QColor("#9b59b6")};
+    for (int i = 0; i < jugadoresCooperativos.size(); ++i) {
+        const QString& jugador = jugadoresCooperativos.at(i);
+        indicesJugadores.insert(jugador, i);
+        if (jugador == usuarioCooperativoLocal) {
+            controlador->establecerPuntoSpawn(i);
+            continue;
+        }
+        auto* avatar = new QGraphicsRectItem(0, 0, 30, 30);
+        avatar->setPen(Qt::NoPen);
+        avatar->setBrush(QBrush(colores[i % 5]));
+        avatar->setZValue(2);
+        avatar->setPos(controlador->obtenerPosicionSpawn(i));
+        avatar->setVisible(true);
+        escena->addItem(avatar);
+        avataresRemotos.insert(jugador, avatar);
+    }
+    relojPosicionCooperativa.start();
+}
+
+void VentanaJuego::publicarPosicionCooperativa() {
+    if (!cooperativoActivo || controlador == nullptr || !relojPosicionCooperativa.isValid()
+        || relojPosicionCooperativa.elapsed() < 66) return;
+    relojPosicionCooperativa.restart();
+    const QPointF posicion = controlador->obtenerPosicionJugador();
+    const QJsonObject evento{{QStringLiteral("accion"), QStringLiteral("estado")},
+                             {QStringLiteral("x"), qRound(posicion.x())},
+                             {QStringLiteral("y"), qRound(posicion.y())}};
+    emit eventoCooperativoSolicitado(QString::fromUtf8(QJsonDocument(evento).toJson(QJsonDocument::Compact)));
+}
+
+void VentanaJuego::procesarEventoCooperativo(const QString& envelopeJson) {
+    if (!cooperativoActivo) return;
+    QJsonParseError error;
+    const QJsonDocument documento = QJsonDocument::fromJson(envelopeJson.toUtf8(), &error);
+    if (error.error != QJsonParseError::NoError || !documento.isObject()) return;
+    const QJsonObject envelope = documento.object();
+    if (envelope.value(QStringLiteral("tipo")).toString() != QStringLiteral("cooperativo_evento")) return;
+    const QString nombre = envelope.value(QStringLiteral("jugador")).toString();
+    if (nombre.isEmpty() || nombre == usuarioCooperativoLocal) return;
+    const QJsonObject evento = envelope.value(QStringLiteral("evento")).toObject();
+    const QString accion = evento.value(QStringLiteral("accion")).toString();
+    if (accion == QStringLiteral("sala_cerrada")) {
+        finalizarPartida(false);
+    } else if (accion == QStringLiteral("salir")) {
+        QGraphicsRectItem* avatar = avataresRemotos.take(nombre);
+        if (avatar != nullptr) {
+            if (avatar->scene() != nullptr) avatar->scene()->removeItem(avatar);
+            delete avatar;
+        }
+        indicesJugadores.remove(nombre);
+        jugadoresCooperativos.removeAll(nombre);
+    } else if (!avataresRemotos.contains(nombre)) {
+        return;
+    } else if (accion == QStringLiteral("estado")) {
+        const qreal x = evento.value(QStringLiteral("x")).toDouble(-1);
+        const qreal y = evento.value(QStringLiteral("y")).toDouble(-1);
+        if (x < 0 || y < 0 || x > config.columnas * 70 || y > config.filas * 70) return;
+        QGraphicsRectItem* avatar = avataresRemotos.value(nombre, nullptr);
+        if (avatar != nullptr) {
+            avatar->setPos(x, y);
+            avatar->setVisible(true);
+        }
+    } else if (accion == QStringLiteral("bomba") && controlador != nullptr) {
+        const qint64 ahora = QDateTime::currentMSecsSinceEpoch();
+        const qint64 timestamp = static_cast<qint64>(evento.value(QStringLiteral("timestamp")).toDouble(ahora));
+        const int duracion = std::clamp(evento.value(QStringLiteral("duracionMs")).toInt(3000), 1, 3000);
+        const qint64 transcurrido = std::clamp<qint64>(ahora - timestamp, 0, duracion);
+        const int restante = duracion - static_cast<int>(transcurrido);
+        if (restante > 0) {
+            // El protocolo de ColaBomba recibe coordenadas del mundo en píxeles
+            // como (fila=y, columna=x), aunque derive la casilla para colisiones.
+            controlador->colocarBombaRemota(evento.value(QStringLiteral("x")).toInt(-1),
+                                             evento.value(QStringLiteral("y")).toInt(-1),
+                                             evento.value(QStringLiteral("alcance")).toInt(3), restante);
+        }
+    } else if (accion == QStringLiteral("resultado") && evento.value(QStringLiteral("victoria")).toBool()) {
+        procesandoResultadoCooperativoRemoto = true;
+        finalizarPartida(true);
+        procesandoResultadoCooperativoRemoto = false;
+    }
+}
+
+QList<QPoint> VentanaJuego::obtenerPosicionesJugadoresEnCasillas() const {
+    QList<QPoint> posiciones;
+    if (controlador == nullptr) return posiciones;
+    constexpr qreal tamanoCelda = 70.0;
+    constexpr qreal offsetCentroJugador = 7.0; // Jugador::obtenerFila/ColumnaActual usa tamaño / 4.
+    const QPointF propia = controlador->obtenerPosicionJugador();
+    posiciones.append(QPoint(static_cast<int>((propia.x() + offsetCentroJugador) / tamanoCelda),
+                             static_cast<int>((propia.y() + offsetCentroJugador) / tamanoCelda)));
+    for (QGraphicsRectItem* avatar : avataresRemotos) {
+        if (avatar == nullptr || !avatar->isVisible()) continue;
+        posiciones.append(QPoint(static_cast<int>((avatar->x() + offsetCentroJugador) / tamanoCelda),
+                                 static_cast<int>((avatar->y() + offsetCentroJugador) / tamanoCelda)));
+    }
+    return posiciones;
 }
