@@ -38,10 +38,15 @@ add_executable(${PROJECT_NAME}
     Sockets/descubridorred.h Sockets/descubridorred.cpp
     Sockets/clientesockets.h Sockets/clientesockets.cpp
     Sockets/gestorsockets.h Sockets/gestorsockets.cpp
-    panelvida.h panelvida.cpp
+
+    Panel/panelvida.h Panel/panelvida.cpp
+    Panel/panelitems.h Panel/panelitems.cpp
+    Panel/panelcuenta.h Panel/panelcuenta.cpp
+    Panel/paneltrofeos.h Panel/paneltrofeos.cpp
 
     Enemigos/enemigoPersecutor.h Enemigos/enemigoPersecutor.cpp
     Enemigos/fantasma.h Enemigos/fantasma.cpp
+    Enemigos/enemigoelite.h Enemigos/enemigoelite.cpp
 
     Usuario/usuario.h Usuario/usuario.cpp
     Usuario/listausuarios.h Usuario/listausuarios.cpp
@@ -70,16 +75,14 @@ add_executable(${PROJECT_NAME}
 
     nivel.h nivel.cpp
     gestoraudio.h gestoraudio.cpp
-    animadorjugador.h animadorjugador.cpp
-    animadorenemigo.h animadorenemigo.cpp
-    enemigoelite.h enemigoelite.cpp
+    Animaciones/animadorjugador.h Animaciones/animadorjugador.cpp
+    Animaciones/animadorenemigo.h Animaciones/animadorenemigo.cpp
+
 
     trofeos.h trofeos.cpp
-    paneltrofeos.h paneltrofeos.cpp
-    mejoras.h mejoras.cpp
-    panelitems.h panelitems.cpp
 
-    panelcuenta.h panelcuenta.cpp
+    mejoras.h mejoras.cpp
+
 
 )
 
@@ -92,6 +95,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/MapaYCasillas"
     "${CMAKE_CURRENT_SOURCE_DIR}/Ventanas"
     "${CMAKE_CURRENT_SOURCE_DIR}/Usuario"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Panel"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Animaciones"
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
