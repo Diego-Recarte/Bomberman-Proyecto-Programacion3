@@ -19,8 +19,7 @@ Jugador::Jugador(int x, int y, int tamanio, int velocidadInicial, Mapa* mapa): m
       vidaMaxima=3;
 }
 
-Jugador::~Jugador()
-{
+Jugador::~Jugador(){
     if (figura != nullptr) {
         if (figura->scene() != nullptr) {
             figura->scene()->removeItem(figura);

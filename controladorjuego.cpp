@@ -16,8 +16,7 @@ ControladorJuego::ControladorJuego(QGraphicsScene* escena, const NivelConfigurac
     }
 
     mapa = new Mapa(config.filas, config.columnas, 70);
-    mapa->crearMapa(config.porcentajeCajas, config.porcentajeFuertes,
-                    config.cooperativo ? std::clamp(config.cantidadJugadores, 1, 5) : 1);
+    mapa->crearMapa(config.porcentajeCajas, config.porcentajeFuertes,config.cooperativo ? std::clamp(config.cantidadJugadores, 1, 5) : 1);
 
 
     bool tesoroEnCaja = (config.numero == 0 && rand() % 2 == 0);
