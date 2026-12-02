@@ -38,6 +38,7 @@ add_executable(${PROJECT_NAME}
     panelvida.h panelvida.cpp
 
     Enemigos/enemigoPersecutor.h Enemigos/enemigoPersecutor.cpp
+    Enemigos/fantasma.h Enemigos/fantasma.cpp
 
     Usuario/usuario.h Usuario/usuario.cpp
     Usuario/listausuarios.h Usuario/listausuarios.cpp
@@ -51,20 +52,20 @@ add_executable(${PROJECT_NAME}
     Ventanas/ventanabienvenida.h Ventanas/ventanabienvenida.cpp
     Ventanas/ventanainiciosesion.h Ventanas/ventanainiciosesion.cpp
     Ventanas/ventanaregistro.h Ventanas/ventanaregistro.cpp
-
+    Ventanas/ventanaseleccionnivel.h Ventanas/ventanaseleccionnivel.cpp
+    Ventanas/ventanavictoria.h Ventanas/ventanavictoria.cpp
+    Ventanas/ventanaderrota.h Ventanas/ventanaderrota.cpp
+    Ventanas/ventanamodounjugador.h Ventanas/ventanamodounjugador.cpp
+    Ventanas/ventanacazafortuna.h Ventanas/ventanacazafortuna.cpp
+    Ventanas/ventanatipojuego.h Ventanas/ventanatipojuego.cpp
     Ventanas/ventanaranking.h Ventanas/ventanaranking.cpp
-    Enemigos/fantasma.h Enemigos/fantasma.cpp
+
     nivel.h nivel.cpp
     gestoraudio.h gestoraudio.cpp
-    ventanaajustes.h ventanaajustes.cpp
+    Ventanas/ventanaajustes.h Ventanas/ventanaajustes.cpp
     animadorjugador.h animadorjugador.cpp
     enemigoelite.h enemigoelite.cpp
-    ventanaseleccionnivel.h ventanaseleccionnivel.cpp
-    ventanavictoria.h ventanavictoria.cpp
-    ventanaderrota.h ventanaderrota.cpp
-    ventanamodounjugador.h ventanamodounjugador.cpp
-    ventanacazafortuna.h ventanacazafortuna.cpp
-    ventanatipojuego.h ventanatipojuego.cpp
+
     trofeos.h trofeos.cpp
     paneltrofeos.h paneltrofeos.cpp
     mejoras.h mejoras.cpp
