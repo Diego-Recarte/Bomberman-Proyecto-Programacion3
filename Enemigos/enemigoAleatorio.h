@@ -4,7 +4,7 @@
 #include <QGraphicsRectItem>
 #include "../MapaYCasillas/mapa.h"
 #include "animadorenemigo.h"
-
+#include <QString>
 class ColaBomba;
 class Jugador;
 class QGraphicsScene;
@@ -13,7 +13,7 @@ class Enemigo
 {
 
 public:
-    Enemigo(Mapa* mapa, QGraphicsScene* escena, int fila, int columna,  int tamJugador);
+    Enemigo(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int tamJugador,const QString& rutaSprite = ":/enemigo1");
     virtual ~Enemigo();
     int obtenerTamanio();
     int obtenerFila() const;

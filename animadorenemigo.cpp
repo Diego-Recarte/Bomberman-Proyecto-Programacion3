@@ -14,7 +14,7 @@ void AnimadorEnemigo::configurar(QGraphicsRectItem* figura, const QString& ruta,
         return;
     }
 
-    anchoSprite = static_cast<int>(tamano * 2.2);
+    anchoSprite = static_cast<int>(tamano * 4);
     altoSprite = anchoSprite * ALTO_CELDA / ANCHO_CELDA;
 
     for (int i = 0; i < 4; ++i) {
@@ -62,7 +62,7 @@ void AnimadorEnemigo::actualizar(int dirFila, int dirColumna, bool moviendose, i
         frameActual = 0;
     }
 
-    const QPixmap* lista = abajo;
+    QPixmap* lista = abajo;
     int total = 2;
     if (dirColumna > 0) {
         lista = derecha;

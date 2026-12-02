@@ -19,7 +19,7 @@ VentanaInstrucciones::VentanaInstrucciones(QWidget* padre): QWidget(padre) {
     btnSalir->setFixedSize(350, 70);
     btnSalir->setStyleSheet("font-size: 20px; background-color: #7f8c8d; color: white; border-radius: 10px;");
 
-    layout->addSpacing(400);
+    layout->addSpacing(800);
     layout->addWidget(btnSalir);
 
      connect(btnSalir, &QPushButton::clicked, this, &VentanaInstrucciones::salirSolicitado);

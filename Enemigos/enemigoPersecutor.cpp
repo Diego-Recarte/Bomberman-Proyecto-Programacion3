@@ -2,12 +2,11 @@
 #include "colabomba.h"
 #include <QBrush>
 
-EnemigoPersecutor::EnemigoPersecutor(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int tamJugador, Jugador* jugador): Enemigo(mapa, escena, fila, columna, tamJugador), jugador(jugador)
+EnemigoPersecutor::EnemigoPersecutor(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int tamJugador, Jugador* jugador): Enemigo(mapa, escena, fila, columna, tamJugador, ":/enemigo2"), jugador(jugador)
 {
 
-    if (personaje != nullptr) {
-        animador.configurar(personaje, ":/enemigo2", tamanoEnemigo);
-    }
+
+
 }
 bool EnemigoPersecutor::elegirSiguienteCasilla(const ColaBomba* bombas)
 {

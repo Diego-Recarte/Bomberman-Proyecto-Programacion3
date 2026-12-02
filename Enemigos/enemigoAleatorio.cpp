@@ -7,8 +7,8 @@
 #include <QtGlobal>
 #include <cstdlib>
 
-Enemigo::Enemigo(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int tamJugador) : mapa(mapa), filaActual(fila), columnaActual(columna), filaDestino(fila), columnaDestino(columna){
-    tamanoEnemigo=tamJugador;
+Enemigo::Enemigo(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int tamJugador, const QString& rutaSprite): mapa(mapa), filaActual(fila), columnaActual(columna), filaDestino(fila), columnaDestino(columna){
+    tamanoEnemigo = tamJugador;
     if (mapa == nullptr || escena == nullptr) {
         return;
     }
@@ -17,13 +17,13 @@ Enemigo::Enemigo(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int 
         return;
     }
     const int desplazamiento = (tamanoCelda - tamanoEnemigo) / 2;
-    personaje = escena->addRect(0, 0, tamanoEnemigo, tamanoEnemigo,  QPen(Qt::black), QBrush(Qt::darkRed));
+    personaje = escena->addRect(0, 0, tamanoEnemigo, tamanoEnemigo, QPen(Qt::NoPen), QBrush(Qt::NoBrush));
+
+
     if (personaje != nullptr) {
         personaje->setPos(columnaActual * tamanoCelda + desplazamiento, filaActual * tamanoCelda + desplazamiento);
+        animador.configurar(personaje, rutaSprite, tamanoEnemigo);
     }
-    personaje->setBrush(Qt::NoBrush);
-    personaje->setPen(Qt::NoPen);
-    animador.configurar(personaje, ":/enemigo1", tamanoEnemigo);
 }
 
 Enemigo::~Enemigo()

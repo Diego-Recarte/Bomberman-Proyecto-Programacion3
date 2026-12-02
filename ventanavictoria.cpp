@@ -19,9 +19,7 @@ VentanaVictoria::VentanaVictoria(QWidget* padre) : QWidget(padre){
     titulo->setAlignment(Qt::AlignCenter);
     titulo->setStyleSheet("font-size: 48px; font-weight: bold; color: #27ae60;");
 
-    QLabel* mensaje = new QLabel("¡Has superado el nivel!", this);
-    mensaje->setAlignment(Qt::AlignCenter);
-    mensaje->setStyleSheet("font-size: 24px; color: white;");
+    layout->addStretch(3);
 
     imagenTrofeo = new QLabel(this);
     imagenTrofeo->setAlignment(Qt::AlignCenter);
@@ -39,11 +37,10 @@ VentanaVictoria::VentanaVictoria(QWidget* padre) : QWidget(padre){
     btnMenu = new QPushButton("Volver al menú", this);
     btnMenu->setFixedSize(350, 70);
     btnMenu->setStyleSheet("font-size: 20px; background-color: #e67e22; color: white; border-radius: 10px;");
-
+    layout->addStretch(2);
     layout->addWidget(imagenTrofeo);
     layout->addWidget(textoTrofeo);
     layout->addWidget(titulo);
-    layout->addWidget(mensaje);
     layout->addSpacing(30);
     layout->addWidget(btnSiguiente);
     layout->addWidget(btnMenu);

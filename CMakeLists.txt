@@ -59,11 +59,12 @@ add_executable(${PROJECT_NAME}
     Ventanas/ventanacazafortuna.h Ventanas/ventanacazafortuna.cpp
     Ventanas/ventanatipojuego.h Ventanas/ventanatipojuego.cpp
     Ventanas/ventanaranking.h Ventanas/ventanaranking.cpp
+    Ventanas/ventanaajustes.h Ventanas/ventanaajustes.cpp
 
     nivel.h nivel.cpp
     gestoraudio.h gestoraudio.cpp
-    Ventanas/ventanaajustes.h Ventanas/ventanaajustes.cpp
     animadorjugador.h animadorjugador.cpp
+    animadorenemigo.h animadorenemigo.cpp
     enemigoelite.h enemigoelite.cpp
 
     trofeos.h trofeos.cpp
@@ -71,7 +72,6 @@ add_executable(${PROJECT_NAME}
     mejoras.h mejoras.cpp
     panelitems.h panelitems.cpp
     ventanainstrucciones.h ventanainstrucciones.cpp
-    animadorenemigo.h animadorenemigo.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
@@ -84,7 +84,6 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/Ventanas"
     "${CMAKE_CURRENT_SOURCE_DIR}/Usuario"
 )
-
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt6::Widgets

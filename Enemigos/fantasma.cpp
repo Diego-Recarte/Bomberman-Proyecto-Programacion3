@@ -1,11 +1,9 @@
 #include "fantasma.h"
 #include "colabomba.h"
 
-fantasma::fantasma(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int tamJugador):Enemigo(mapa, escena, fila, columna, tamJugador) {
+fantasma::fantasma(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int tamJugador): Enemigo(mapa, escena, fila, columna, tamJugador, ":/enemigo3"){
 
-    if (personaje != nullptr) {
-        animador.configurar(personaje, ":/enemigo3", tamanoEnemigo);
-    }
+
 }
 bool fantasma::elegirSiguienteCasilla(const ColaBomba* bombas)
 {
