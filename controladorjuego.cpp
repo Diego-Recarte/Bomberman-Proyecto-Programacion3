@@ -16,10 +16,11 @@ ControladorJuego::ControladorJuego(QGraphicsScene* escena, const NivelConfigurac
         mapa->colocarTesoroEnCaja();
     }
     mapa->dibujar(escena, tamanoJugador);
-    aplicarMejoras();
+
     jugador = new Jugador(100, 100, tamanoJugador, config.velocidadJugador, mapa);
     escena->addItem(jugador->obtenerFigura());
     animador.configurar(jugador->obtenerFigura(), ":/bomberman", tamanoJugador*3);
+     aplicarMejoras();
 
     enemigos.establecerSoltarBonificaciones(config.enemigosSueltanItems);
     enemigos.crearEnemigos(mapa, escena, jugador->obtenerFilaActual(), jugador->obtenerColumnaActual(),config.enemigosBasicos, config.enemigosPersecucion, config.enemigosEspectrales, tamanoJugador, jugador);

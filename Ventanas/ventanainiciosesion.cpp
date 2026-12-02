@@ -23,12 +23,12 @@ VentanaInicioSesion::VentanaInicioSesion(SistemaUsuarios& sistema,QWidget* padre
 
     QVBoxLayout* formulario = new QVBoxLayout(panel);
     formulario->setContentsMargins(25, 25, 25, 25);
-    formulario->setSpacing(15);
+    formulario->setSpacing(30);
 
-    QLabel* titulo = new QLabel("Iniciar sesión", panel);
+   /* QLabel* titulo = new QLabel("Iniciar sesión", panel);
     titulo->setAlignment(Qt::AlignCenter);
     titulo->setStyleSheet("color: black; font-size: 24px;");
-
+*/
     campoNombre = new QLineEdit(panel);
     campoNombre->setPlaceholderText("Nombre de usuario");
 
@@ -39,7 +39,7 @@ VentanaInicioSesion::VentanaInicioSesion(SistemaUsuarios& sistema,QWidget* padre
     QPushButton* btnEntrar = new QPushButton("Entrar", panel);
     QPushButton* btnVolver = new QPushButton("Volver", panel);
 
-    formulario->addWidget(titulo);
+   // formulario->addWidget(titulo);
     formulario->addWidget(campoNombre);
     formulario->addWidget(campoContrasena);
     formulario->addWidget(btnEntrar);

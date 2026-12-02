@@ -19,6 +19,7 @@ struct NivelConfiguracion{
     bool enemigosSueltanItems = false;
     int trofeosJugador = 0;
     QString musica = ":/musicanivel1";
+    QString fondo ="";
 
 
 

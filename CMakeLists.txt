@@ -53,11 +53,11 @@ add_executable(${PROJECT_NAME}
     Ventanas/ventanainiciosesion.h Ventanas/ventanainiciosesion.cpp
     Ventanas/ventanaregistro.h Ventanas/ventanaregistro.cpp
     Ventanas/ventanaseleccionnivel.h Ventanas/ventanaseleccionnivel.cpp
-    Ventanas/ventanavictoria.h Ventanas/ventanavictoria.cpp
-    Ventanas/ventanaderrota.h Ventanas/ventanaderrota.cpp
-    Ventanas/ventanamodounjugador.h Ventanas/ventanamodounjugador.cpp
-    Ventanas/ventanacazafortuna.h Ventanas/ventanacazafortuna.cpp
-    Ventanas/ventanatipojuego.h Ventanas/ventanatipojuego.cpp
+    ventanavictoria.h ventanavictoria.cpp
+    ventanaderrota.h ventanaderrota.cpp
+    ventanamodounjugador.h ventanamodounjugador.cpp
+    ventanacazafortuna.h ventanacazafortuna.cpp
+    ventanatipojuego.h ventanatipojuego.cpp
     Ventanas/ventanaranking.h Ventanas/ventanaranking.cpp
     Ventanas/ventanaajustes.h Ventanas/ventanaajustes.cpp
 
@@ -72,6 +72,7 @@ add_executable(${PROJECT_NAME}
     mejoras.h mejoras.cpp
     panelitems.h panelitems.cpp
     ventanainstrucciones.h ventanainstrucciones.cpp
+    panelcuenta.h panelcuenta.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

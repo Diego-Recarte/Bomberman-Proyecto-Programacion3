@@ -30,7 +30,7 @@ VentanaJuego::VentanaJuego(const NivelConfiguracion& config) : config(config){
     escena->setSceneRect(-margenIzq, -margenVertical,anchoContenido + margenIzq + margenDer,altoContenido + 2 * margenVertical);
 
 
-    fondoPantalla = QPixmap(":/ladrillosfondo.jpg");
+    fondoPantalla = QPixmap(config.fondo);
 
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
