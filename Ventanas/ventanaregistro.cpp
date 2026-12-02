@@ -27,10 +27,10 @@ VentanaRegistro::VentanaRegistro (SistemaUsuarios& sistema,QWidget* padre): QWid
     formulario->setContentsMargins(25, 25, 25, 25);
     formulario->setSpacing(15);
 
-    QLabel* titulo = new QLabel("Crear cuenta", panel);
+   /* QLabel* titulo = new QLabel("Crear cuenta", panel);
     titulo->setAlignment(Qt::AlignCenter);
     titulo->setStyleSheet("color: black; font-size: 24px;");
-
+*/
     campoNombre = new QLineEdit(panel);
     campoNombre->setPlaceholderText("Nombre de usuario");
 
@@ -46,7 +46,7 @@ VentanaRegistro::VentanaRegistro (SistemaUsuarios& sistema,QWidget* padre): QWid
 
     QPushButton* btnVolver = new QPushButton("Volver", panel);
 
-    formulario->addWidget(titulo);
+   // formulario->addWidget(titulo);
     formulario->addWidget(campoNombre);
     formulario->addWidget(campoContrasena);
     formulario->addWidget(campoConfirmacion);

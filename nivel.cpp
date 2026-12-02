@@ -16,6 +16,7 @@ NivelConfiguracion Nivel::crear(int numero){
         configuracion.enemigosBasicos = 3;
         configuracion.tiempoSegundos = 180;
         configuracion.musica= "qrc:/musicanivel1";
+        configuracion.fondo=":/fondonivel1";
     } else if (numero == 2) {
         configuracion.nombre = "Laberinto Subterráneo";
         configuracion.filas = 13;
@@ -26,7 +27,8 @@ NivelConfiguracion Nivel::crear(int numero){
         configuracion.enemigosPersecucion = 5;
         configuracion.tiempoSegundos = 150;
         configuracion.enemigosSueltanItems = true;
-         configuracion.musica= "qrc:/musicanivel2";
+        configuracion.musica= "qrc:/musicanivel2";
+        configuracion.fondo=":/fondonivel2";
     } else {
         configuracion.nombre = "Ciudadela Infernal";
         configuracion.filas = 15;
@@ -39,7 +41,8 @@ NivelConfiguracion Nivel::crear(int numero){
         configuracion.tiempoSegundos = 120;
         configuracion.velocidadJugador = 6;
         configuracion.elitesAlAcabarTiempo = true;
-         configuracion.musica= "qrc:/musicanivel3";
+        configuracion.musica= "qrc:/musicanivel3";
+        configuracion.fondo=":/fondonivel3";
     }
     return configuracion;
 }
@@ -64,14 +67,17 @@ NivelConfiguracion  Nivel::crearAleatorio(){
     switch (total){
     case 1:{
         configuracion.musica= "qrc:/musicanivel1";
+        configuracion.fondo=":/fondonivel1";
         break;
     }
     case 2:{
         configuracion.musica= "qrc:/musicanivel2";
+        configuracion.fondo=":/fondonivel2";
         break;
     }
     case 3:{
         configuracion.musica= "qrc:/musicanivel3";
+        configuracion.fondo=":/fondonivel3";
         break;
     }
     default:{

@@ -3,7 +3,6 @@
         <file alias="caja.png">Assets/Tiles/caja.png</file>
         <file alias="pared.png">Assets/Tiles/pared.png</file>
         <file alias="piso.png">Assets/Tiles/piso.png</file>
-        <file alias="ladrillosfondo.jpg">Assets/Backgrounds/ladrillos.jpg</file>
         <file alias="corazon">Assets/Vidas/corazon.png</file>
         <file alias="corazonRoto">Assets/Vidas/corazonRoto.png</file>
         <file alias="cura">Assets/Items/cura.png</file>
@@ -50,5 +49,13 @@
         <file alias="enemigo2">Assets/Sprites/enemigo2.png</file>
         <file alias="enemigo3">Assets/Sprites/enemigo3.png</file>
         <file alias="enemigo1">Assets/Sprites/enemigo1_sheet.png</file>
+        <file alias="fondonivel1">Assets/Backgrounds/fondonivel1.jpg</file>
+        <file alias="fondonivel2">Assets/Backgrounds/fondonivel2.jpg</file>
+        <file alias="fondonivel3">Assets/Backgrounds/fondonivel3.png</file>
+        <file alias="iconocuenta">Assets/Partida/usuario.png</file>
+        <file alias="iconoinstrucciones">Assets/Partida/instrucciones.png</file>
+        <file alias="imagennivel1">Assets/Partida/imagennivel1.png</file>
+        <file alias="imagennivel2">Assets/Partida/imagennivel2.png</file>
+        <file alias="imagennivel3">Assets/Partida/imagennivel3.png</file>
     </qresource>
 </RCC>

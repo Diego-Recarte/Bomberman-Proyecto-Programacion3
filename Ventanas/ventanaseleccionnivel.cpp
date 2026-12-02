@@ -5,6 +5,14 @@
 #include <QPushButton>
 
 VentanaSeleccionNivel::VentanaSeleccionNivel(QWidget* padre) : QWidget(padre){
+
+    setObjectName("pantallaSeleccionNivel");
+
+
+    setAttribute(Qt::WA_StyledBackground, true);
+
+    setStyleSheet("QWidget#pantallaSeleccionNivel { border-image: url(:/fondoseleccion) 0 0 0 0 stretch stretch; }");
+
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignCenter);
 

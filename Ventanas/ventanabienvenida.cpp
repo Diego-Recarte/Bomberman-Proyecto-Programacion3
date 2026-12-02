@@ -12,7 +12,8 @@ VentanaBienvenida::VentanaBienvenida(QWidget* padre): QWidget(padre)
 
     setStyleSheet("QWidget#pantallaBienvenida { border-image: url(:/fondoinicial) 0 0 0 0 stretch stretch; }");
     QVBoxLayout* principal = new QVBoxLayout(this);
-    principal->setSpacing(20);
+    principal->setSpacing(40);
+
 
     QPushButton* btnInicioSesion = new QPushButton("Iniciar sesión", this);
 
@@ -24,7 +25,7 @@ VentanaBienvenida::VentanaBienvenida(QWidget* padre): QWidget(padre)
     btnCrearCuenta->setFixedSize(300, 70);
     btnSalir->setFixedSize(300, 70);
 
-    principal->addStretch();
+    principal->addStretch(4);
 
     principal->addWidget(btnInicioSesion, 0, Qt::AlignHCenter);
 
@@ -32,7 +33,8 @@ VentanaBienvenida::VentanaBienvenida(QWidget* padre): QWidget(padre)
 
     principal->addWidget(btnSalir, 0, Qt::AlignHCenter);
 
-    principal->addStretch();
+
+    principal->addStretch(2);
 
     connect(btnInicioSesion,&QPushButton::clicked,this,&VentanaBienvenida::inicioSesionSolicitado);
 

@@ -4,6 +4,7 @@
 #include <QWidget>
 #include <QResizeEvent>
 #include "paneltrofeos.h"
+#include "panelcuenta.h"
 
 class Boton;
 class SistemaUsuarios;
@@ -30,7 +31,7 @@ protected:
 
 private:
     Boton* btnJugar = nullptr;
-    Boton* btnInstrucciones = nullptr;
+    QPushButton* btnInstrucciones = nullptr;
     Boton* btnRanking = nullptr;
     Boton* btnSalir = nullptr;
     QPushButton* btnAjustes = nullptr;
@@ -40,6 +41,7 @@ private:
     Boton* btnCerrarSesion = nullptr;
     Boton* btnBorrarCuenta = nullptr;
     PanelTrofeos* panelTrofeos = nullptr;
+    PanelCuenta* panelCuenta = nullptr;
 
     void borrarCuenta();
 

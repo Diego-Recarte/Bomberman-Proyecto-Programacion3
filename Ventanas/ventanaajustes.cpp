@@ -16,10 +16,14 @@ VentanaAjustes::VentanaAjustes(SistemaUsuarios& sistema, QWidget* padre): QWidge
 
     setStyleSheet("QWidget#pantallaAjustes { border-image: url(:/fondomusica) 0 0 0 0 stretch stretch; }");
 
+
     QVBoxLayout* principal = new QVBoxLayout(this);
 
+    QHBoxLayout* contenido = new QHBoxLayout();
+    QVBoxLayout* columna = new QVBoxLayout();
+
     QLabel* titulo = new QLabel("Ajustes de audio", this);
-    titulo->setAlignment(Qt::AlignCenter);
+    titulo->setAlignment(Qt::AlignLeft);
 
     QLabel* textoMusica = new QLabel("Música", this);
     sliderMusica = new QSlider(Qt::Horizontal, this);
@@ -31,18 +35,33 @@ VentanaAjustes::VentanaAjustes(SistemaUsuarios& sistema, QWidget* padre): QWidge
     sliderEfectos->setRange(0, 100);
     etiquetaEfectos = new QLabel("50%", this);
 
-    btnVolver = new Boton(this, "Volver", 250, 70, "#2980b9");
+    btnVolver = new Boton(this, "Volver", 250, 70, "rgba(0, 0, 0, 130)");
 
-    principal->addStretch();
-    principal->addWidget(titulo);
-    principal->addWidget(textoMusica);
-    principal->addWidget(sliderMusica);
-    principal->addWidget(etiquetaMusica);
-    principal->addWidget(textoEfectos);
-    principal->addWidget(sliderEfectos);
-    principal->addWidget(etiquetaEfectos);
-    principal->addWidget(btnVolver->obtenerBoton(), 0, Qt::AlignCenter);
-    principal->addStretch();
+    columna->addStretch();
+    columna->addWidget(titulo);
+    columna->addSpacing(20);
+    columna->addWidget(textoMusica);
+    columna->addWidget(sliderMusica);
+    columna->addWidget(etiquetaMusica);
+    columna->addSpacing(20);
+    columna->addWidget(textoEfectos);
+    columna->addWidget(sliderEfectos);
+    columna->addWidget(etiquetaEfectos);
+    columna->addSpacing(30);
+    columna->addWidget(btnVolver->obtenerBoton(), 0, Qt::AlignLeft);
+    columna->addStretch();
+
+    contenido->addLayout(columna, 1);
+    contenido->addStretch(1);
+
+    principal->addLayout(contenido);
+
+
+    sliderMusica->setFixedWidth(550);
+    sliderEfectos->setFixedWidth(550);
+
+    sliderMusica->setMaximumWidth(600);
+    sliderEfectos->setMaximumWidth(600);
 
     connect(sliderMusica, &QSlider::valueChanged, this, &VentanaAjustes::cambiarMusica);
     connect(sliderEfectos, &QSlider::valueChanged, this, &VentanaAjustes::cambiarEfectos);

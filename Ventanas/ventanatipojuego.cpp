@@ -15,23 +15,48 @@ VentanaTipoJuego::VentanaTipoJuego(QWidget* padre) : QWidget(padre){
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignCenter);
 
-    QLabel* titulo = new QLabel("UN JUGADOR", this);
-    titulo->setAlignment(Qt::AlignCenter);
-    titulo->setStyleSheet("font-size: 40px; font-weight: bold; color: white;");
 
     btnHistoria = new QPushButton("Historia", this);
     btnHistoria->setFixedSize(350, 70);
-    btnHistoria->setStyleSheet("font-size: 20px; background-color: #27ae60; color: white; border-radius: 10px;");
-
-    btnCazaFortunas = new QPushButton("Cazafortunas", this);
+    btnHistoria->setStyleSheet(
+            "QPushButton {"
+            "   background-color: rgba(0, 0, 0, 130);"
+            "   color: white;"
+            "   border: 2px solid white;"
+            "   border-radius: 12px;"
+            "   font-size: 40px;"
+            "   font-weight: bold;"
+            "}"
+            "QPushButton:hover {"
+            "   background-color: rgba(0, 0, 0, 170);"
+            "}"
+            "QPushButton:pressed {"
+            "   background-color: rgba(0, 0, 0, 210);"
+            "}"
+            );
+    btnCazaFortunas = new QPushButton("CazaTesoros", this);
     btnCazaFortunas->setFixedSize(350, 70);
-    btnCazaFortunas->setStyleSheet("font-size: 20px; background-color: #8e44ad; color: white; border-radius: 10px;");
-
+    btnCazaFortunas->setStyleSheet(
+        "QPushButton {"
+        "   background-color: rgba(0, 0, 0, 130);"
+        "   color: white;"
+        "   border: 2px solid white;"
+        "   border-radius: 12px;"
+        "   font-size: 40px;"
+        "   font-weight: bold;"
+        "}"
+        "QPushButton:hover {"
+        "   background-color: rgba(0, 0, 0, 170);"
+        "}"
+        "QPushButton:pressed {"
+        "   background-color: rgba(0, 0, 0, 210);"
+        "}"
+        );
     btnVolver = new QPushButton("Volver", this);
     btnVolver->setFixedSize(350, 70);
     btnVolver->setStyleSheet("font-size: 20px; background-color: #e67e22; color: white; border-radius: 10px;");
 
-    layout->addWidget(titulo);
+
     layout->addSpacing(30);
     layout->addWidget(btnHistoria);
     layout->addWidget(btnCazaFortunas);

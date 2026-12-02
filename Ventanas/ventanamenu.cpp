@@ -50,47 +50,60 @@ VentanaMenu::VentanaMenu(SistemaUsuarios& sistema,QWidget* padre): QWidget(padre
 
     barraSuperior->addWidget(btnAjustes);
     principal->addLayout(barraSuperior);
+    QVBoxLayout* grid = new QVBoxLayout();
 
-    QGridLayout* grid = new QGridLayout();
+    btnJugar = new Boton(this, "Jugar", 250, 70, "rgba(0, 0, 0, 130)");
+    btnRanking = new Boton(this, "Ranking", 250, 70, "rgba(0, 0, 0, 130)");
+    btnSalir = new Boton(this, "Salir", 250, 70, "rgba(0, 0, 0, 130)");
 
-    btnJugar = new Boton( this, "Jugar", 250, 70, "#27ae60");
+    btnInstrucciones = new QPushButton(this);
+    btnInstrucciones->setIcon(QIcon(":/iconoinstrucciones"));
+    btnInstrucciones->setIconSize(QSize(44, 44));
+    btnInstrucciones->setFixedSize(60, 60);
+    btnInstrucciones->setCursor(Qt::PointingHandCursor);
+    btnInstrucciones->setToolTip("Instrucciones");
+    btnInstrucciones->setStyleSheet(
+        "QPushButton { background-color: #2980b9; border: 3px solid white; border-radius: 30px; }"
+        "QPushButton:hover { background-color: #3498db; }"
+        "QPushButton:pressed { background-color: #1f6391; }");
 
-    btnInstrucciones = new Boton(this, "Instrucciones", 250, 70, "#2980b9");
+    QHBoxLayout* filaSalir = new QHBoxLayout();
+    filaSalir->addStretch();
+    filaSalir->addSpacing(70);
+    filaSalir->addWidget(btnSalir->obtenerBoton());
+    filaSalir->addSpacing(10);
+    filaSalir->addWidget(btnInstrucciones);
+    filaSalir->addStretch();
 
-    btnRanking = new Boton(this, "Ranking", 250, 70, "#8e44ad");
-
-    btnSalir = new Boton(this, "Salir", 250, 70, "#c0392b");
-
-    btnCerrarSesion = new Boton( this, "Cerrar sesión", 250, 70, "#e67e22");
-
-    btnBorrarCuenta = new Boton(this,"Borrar cuenta",250,70,"#922b21");
-
-
-    grid->addWidget(btnJugar->obtenerBoton(), 0, 0);
-    grid->addWidget(btnInstrucciones->obtenerBoton(), 0, 1);
-    grid->addWidget(btnRanking->obtenerBoton(), 1, 0);
-    grid->addWidget(btnSalir->obtenerBoton(), 1, 1);
-    grid->addWidget(btnCerrarSesion->obtenerBoton(), 2, 0);
-    grid->addWidget(btnBorrarCuenta->obtenerBoton(), 2, 1);
+    grid->addStretch(2);
+    grid->addWidget(btnJugar->obtenerBoton(), 0, Qt::AlignHCenter);
+    grid->addWidget(btnRanking->obtenerBoton(), 0, Qt::AlignHCenter);
+    grid->addLayout(filaSalir);
+    grid->addStretch(4);
 
     principal->addWidget(placeholder, 1);
     principal->addLayout(grid);
+    panelCuenta = new PanelCuenta(this);
+    connect(panelCuenta, &PanelCuenta::cerrarSesionSolicitado, this, &VentanaMenu::cerrarSesion);
+    connect(panelCuenta, &PanelCuenta::borrarCuentaSolicitado, this, &VentanaMenu::borrarCuenta);
+    panelCuenta->ajustarGeometria(width(), height());
+
+
+
 
     connect(btnAjustes, &QPushButton::clicked, this, &VentanaMenu::ajustesSolicitados);
 
-    connect(btnBorrarCuenta->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::borrarCuenta);
-
     connect(btnJugar->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::jugarSolicitado);
 
-    connect(btnInstrucciones->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::instruccionesSolicitadas);
+    connect(btnInstrucciones,&QPushButton::clicked,this,&VentanaMenu::instruccionesSolicitadas);
 
     connect(btnRanking->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::rankingSolicitado);
 
     connect(btnSalir->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::salirSolicitado);
-    connect(btnCerrarSesion->obtenerBoton(),&QPushButton::clicked,this,&VentanaMenu::cerrarSesion);
-    panelTrofeos = new PanelTrofeos(this);
+     panelTrofeos = new PanelTrofeos(this);
     panelTrofeos->ajustarAltura(height());
     panelTrofeos->raise();
+    btnAjustes->raise();
 }
 void VentanaMenu::borrarCuenta(){
     const auto respuesta = QMessageBox::question(this,"Borrar cuenta","¿Quieres borrar tu cuenta?\n""Se eliminarán sus datos de la lista de usuarios.",QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
@@ -112,11 +125,9 @@ void VentanaMenu::borrarCuenta(){
 
 VentanaMenu::~VentanaMenu(){
     delete btnJugar;
-    delete btnInstrucciones;
+
     delete btnRanking;
     delete btnSalir;
-    delete btnCerrarSesion;
-    delete btnBorrarCuenta;
 
 }
 void VentanaMenu::cerrarSesion(){
@@ -131,6 +142,12 @@ void VentanaMenu::resizeEvent(QResizeEvent* evento){
     QWidget::resizeEvent(evento);
     if (panelTrofeos != nullptr) {
         panelTrofeos->ajustarAltura(height());
+    }
+    if (panelCuenta != nullptr) {
+        panelCuenta->ajustarGeometria(width(), height());
+    }
+    if (btnAjustes != nullptr) {
+        btnAjustes->raise();
     }
 }
 

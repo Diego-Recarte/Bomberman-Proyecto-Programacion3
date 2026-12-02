@@ -20,9 +20,13 @@ struct NivelConfiguracion{
     bool enemigosSueltanItems = false;
     int trofeosJugador = 0;
     QString musica = ":/musicanivel1";
+
     bool cooperativo = false;
     int cantidadJugadores = 1;
     quint32 semilla = 0;
+
+    QString fondo ="";
+
 
 
 
