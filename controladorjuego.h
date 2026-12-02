@@ -43,6 +43,11 @@ public:
     bool victoriaAlcanzada() const;
     void invocarElites(int cantidad);
     bool tesoroRecogido() const;
+    int obtenerVidasExtra() const;
+    int obtenerVelocidadesExtra() const;
+    int obtenerBombasExtra() const;
+    int obtenerTesoros() const;
+    PilaItem& obtenerItems();
 
 private:
     QGraphicsScene* escena = nullptr;

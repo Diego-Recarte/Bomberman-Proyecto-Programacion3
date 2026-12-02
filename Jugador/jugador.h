@@ -65,7 +65,6 @@ public:
 
 
 
-
 private:
 
     void aumentarVida();
@@ -89,6 +88,7 @@ private:
     ColaBomba  bombas;
     bool casillaLibre(Mapa* mapa, int fila, int columna) const;
 
-    };
+
+};
 
 #endif

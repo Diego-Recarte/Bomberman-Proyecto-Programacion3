@@ -68,6 +68,9 @@ add_executable(${PROJECT_NAME}
     trofeos.h trofeos.cpp
     paneltrofeos.h paneltrofeos.cpp
     mejoras.h mejoras.cpp
+    panelitems.h panelitems.cpp
+    ventanainstrucciones.h ventanainstrucciones.cpp
+    animadorenemigo.h animadorenemigo.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

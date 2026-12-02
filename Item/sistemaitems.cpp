@@ -42,6 +42,7 @@ void SistemaItems::actualizar()
     jugadorSobrePortal = false;
     if (item == TipoItem::Tesoro) {
         tesoroEnMano = true;
+        jugador->recogerItem(TipoItem::Tesoro);
         celda->consumirItem();
         return;
     }
@@ -65,6 +66,7 @@ void SistemaItems::actualizar()
     case TipoItem::masVida:
         sonidoMasVidaPendiente = true;
         break;
+
     default:
         break;
     }

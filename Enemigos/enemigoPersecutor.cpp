@@ -2,12 +2,11 @@
 #include "colabomba.h"
 #include <QBrush>
 
-EnemigoPersecutor::EnemigoPersecutor(Mapa* mapa, QGraphicsScene* escena, int fila,
-                                 int columna, int tamJugador, Jugador* jugador)
-    : Enemigo(mapa, escena, fila, columna, tamJugador), jugador(jugador)
+EnemigoPersecutor::EnemigoPersecutor(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int tamJugador, Jugador* jugador): Enemigo(mapa, escena, fila, columna, tamJugador), jugador(jugador)
 {
+
     if (personaje != nullptr) {
-        personaje->setBrush(QBrush(Qt::darkBlue));
+        animador.configurar(personaje, ":/enemigo2", tamanoEnemigo);
     }
 }
 bool EnemigoPersecutor::elegirSiguienteCasilla(const ColaBomba* bombas)
@@ -96,16 +95,15 @@ bool EnemigoPersecutor::elegirSiguienteCasilla(const ColaBomba* bombas)
 }
 bool EnemigoPersecutor::hayLineaLibre(int fila1, int col1, int fila2, int col2) {
     if (fila1 != fila2 && col1 != col2)
-        return false; // No están en la misma fila ni columna
-
-    if (fila1 == fila2) { // Revisar horizontalmente
+        return false;
+    if (fila1 == fila2) {
         int paso = (col2 > col1) ? 1 : -1;
 
         for (int col = col1 + paso; col != col2; col += paso) {
             if (mapa->esObstaculo(fila1, col))
                 return false;
         }
-    } else { // Revisar verticalmente
+    } else {
         int paso = (fila2 > fila1) ? 1 : -1;
 
         for (int fila = fila1 + paso; fila != fila2; fila += paso) {

@@ -191,3 +191,8 @@ void ControladorJuego::aplicarMejoras(){
         jugador->aumentarAlcance();
     }
 }
+
+
+PilaItem& ControladorJuego::obtenerItems(){
+    return jugador->obtenerItems();
+}

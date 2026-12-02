@@ -1,12 +1,12 @@
 #include "ventanajuego.h"
 #include "controladorjuego.h"
-#include "popout.h"
 #include <QBrush>
 #include <QFont>
 #include <QGraphicsTextItem>
 #include <QPen>
 #include <QPixmap>
 #include "panelvida.h"
+#include "panelItems.h"
 #include <QGraphicsPixmapItem>
 #include <QPushButton>
 #include <QIcon>
@@ -78,6 +78,7 @@ VentanaJuego::VentanaJuego(const NivelConfiguracion& config) : config(config){
         );
     btnAjustes->raise();
 
+
     connect(btnAjustes, &QPushButton::clicked, this, &VentanaJuego::ajustesSolicitados);
 
 
@@ -97,6 +98,8 @@ VentanaJuego::~VentanaJuego(){
     if (temporizadorNivel != nullptr) {
         temporizadorNivel->stop();
     }
+    delete panelItems;
+    panelItems = nullptr;
 }
 
 void VentanaJuego::keyPressEvent(QKeyEvent* evento){
@@ -175,6 +178,8 @@ void VentanaJuego::crearInterfaz(int Panelx){
     textoVida->setZValue(102);
 
     panelVida = new PanelVida(escena, Panelx + 40, 50);
+    panelItems = new PanelItems(escena, Panelx + 20, 180);
+
 
 
     actualizarInterfazVida();
@@ -221,7 +226,7 @@ void VentanaJuego::actualizarPartida(){
         emit solicitudEfecto("sonarPortal");
     }
     if (controlador->consumirSonidoDano()) {
-        qDebug() << "2: emit sonarDano";
+
         emit solicitudEfecto("sonarDano");
     }
     if (controlador->consumirSonidoCaja()) {
@@ -242,6 +247,10 @@ void VentanaJuego::actualizarInterfazVida(){
 
     if (panelVida != nullptr){
         panelVida->actualizar(vida, vidaMaxima);
+    }
+
+    if (panelItems != nullptr) {
+        panelItems->actualizar(controlador->obtenerItems());
     }
 }
 

@@ -7,8 +7,7 @@
 #include <QtGlobal>
 #include <cstdlib>
 
-Enemigo::Enemigo(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int tamJugador) : mapa(mapa), filaActual(fila), columnaActual(columna), filaDestino(fila), columnaDestino(columna)
-{
+Enemigo::Enemigo(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int tamJugador) : mapa(mapa), filaActual(fila), columnaActual(columna), filaDestino(fila), columnaDestino(columna){
     tamanoEnemigo=tamJugador;
     if (mapa == nullptr || escena == nullptr) {
         return;
@@ -22,6 +21,9 @@ Enemigo::Enemigo(Mapa* mapa, QGraphicsScene* escena, int fila, int columna, int 
     if (personaje != nullptr) {
         personaje->setPos(columnaActual * tamanoCelda + desplazamiento, filaActual * tamanoCelda + desplazamiento);
     }
+    personaje->setBrush(Qt::NoBrush);
+    personaje->setPen(Qt::NoPen);
+    animador.configurar(personaje, ":/enemigo1", tamanoEnemigo);
 }
 
 Enemigo::~Enemigo()
@@ -34,9 +36,7 @@ Enemigo::~Enemigo()
     }
 }
 
-void Enemigo::actualizar(int milisegundos, Jugador* jugador,
-                         const ColaBomba* bombas)
-{
+void Enemigo::actualizar(int milisegundos, Jugador* jugador,const ColaBomba* bombas){
     if (vida <= 0 || mapa == nullptr || jugador == nullptr || milisegundos <= 0) {
         return;
     }
@@ -50,6 +50,7 @@ void Enemigo::actualizar(int milisegundos, Jugador* jugador,
     if (estaEnCasilla(jugador->obtenerFilaActual(), jugador->obtenerColumnaActual()) &&
         cooldownAtaqueMs == 0) {
         jugador->recibirDanio(1);
+        animador.mostrarAtaque();
         cooldownAtaqueMs = 1200;
     }
 
@@ -57,6 +58,8 @@ void Enemigo::actualizar(int milisegundos, Jugador* jugador,
     if (!desplazandose) {
         elegirSiguienteCasilla(bombas);
     }
+
+    animador.actualizar(direccionFila, direccionColumna, desplazandose, milisegundos);
 }
 
 bool Enemigo::elegirSiguienteCasilla(const ColaBomba* bombas)

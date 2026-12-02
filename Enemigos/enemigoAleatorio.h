@@ -3,6 +3,7 @@
 
 #include <QGraphicsRectItem>
 #include "../MapaYCasillas/mapa.h"
+#include "animadorenemigo.h"
 
 class ColaBomba;
 class Jugador;
@@ -42,8 +43,9 @@ protected:
     int direccionColumna = 0;
     int cooldownAtaqueMs = 0;
     bool desplazandose = false;
-
+    AnimadorEnemigo animador;
     void avanzar(int milisegundos, const ColaBomba* bombas);
 };
 
 #endif // ENEMIGOALEATORIO_H
+

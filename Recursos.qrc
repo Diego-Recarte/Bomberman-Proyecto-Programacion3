@@ -11,7 +11,6 @@
         <file alias="mascorazones">Assets/Items/mascorazones.png</file>
         <file alias="velocidades">Assets/Items/velocidad.png</file>
         <file alias="reloj">Assets/Partida/reloj.png</file>
-        <file alias="portal">Assets/Tiles/portal.png</file>
         <file alias="altavoz">Assets/Partida/altavoz.png</file>
         <file alias="bomberman">Assets/Sprites/bomberman.png</file>
         <file alias="bomba">Assets/Partida/bombas.png</file>
@@ -44,5 +43,12 @@
         <file alias="fondoranking">Assets/Backgrounds/fondoranking.png</file>
         <file alias="fondocompletado">Assets/Backgrounds/fondocompletado.png</file>
         <file alias="fondofallido">Assets/Backgrounds/fondofallido.png</file>
+        <file alias="portal">Assets/Partida/portal.png</file>
+        <file alias="bloquefuerte">Assets/Tiles/bloquefuerte.png</file>
+        <file alias="bloquefuerteroto">Assets/Tiles/bloquefuerteroto.png</file>
+        <file alias="instruccionesinicial">Assets/Backgrounds/instruccionesinicial.PNG</file>
+        <file alias="enemigo2">Assets/Sprites/enemigo2.png</file>
+        <file alias="enemigo3">Assets/Sprites/enemigo3.png</file>
+        <file alias="enemigo1">Assets/Sprites/enemigo1_sheet.png</file>
     </qresource>
 </RCC>

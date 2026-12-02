@@ -29,6 +29,7 @@ public:
     void apilar(TipoItem item);
     TipoItem desapilar();
     void vaciar();
+    TipoItem obtenerItemEn(int indice) const;
 };
 
 #endif

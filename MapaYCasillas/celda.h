@@ -54,6 +54,7 @@ private:
     QGraphicsRectItem* figuraItem = nullptr;
     bool itemDisponible=false;
 
+
 };
 
 

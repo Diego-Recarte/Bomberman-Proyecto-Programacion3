@@ -14,7 +14,7 @@ class QResizeEvent;
 class ControladorJuego;
 class QGraphicsTextItem;
 class QGraphicsPixmapItem;
-
+class PanelItems;
 class PanelVida;
 class Popout;
 #include <QPixmap>
@@ -55,7 +55,7 @@ private:
 
     PanelVida* panelVida = nullptr;
 
-
+    PanelItems* panelItems = nullptr;
     QGraphicsScene* escena = nullptr;
     ControladorJuego* controlador = nullptr;
     QTimer* temporizadorMovimiento = nullptr;

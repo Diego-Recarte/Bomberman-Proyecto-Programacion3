@@ -44,3 +44,15 @@ void PilaItem::vaciar(){
         desapilar();
     }
 }
+
+TipoItem PilaItem::obtenerItemEn(int indice) const {
+    if (indice < 0 || indice >= cantidad || cima == nullptr) {
+        return TipoItem::Ninguno;
+    }
+     NodoItem* actual = cima;
+    int pasos = cantidad - 1 - indice;
+    for (int i = 0; i < pasos; ++i) {
+        actual = actual->siguiente;
+    }
+    return actual->item;
+}

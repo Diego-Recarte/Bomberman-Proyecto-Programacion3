@@ -61,15 +61,14 @@ void Celda::recibirExplosion()
 
     resistencia--;
 
-    if (resistencia <= 0)
-    {
+
+    if (resistencia <= 0){
         tipo = Tipo::vacio;
 
         if (forma != nullptr){
             if (forma->scene() != nullptr){
                 forma->scene()->removeItem(forma);
             }
-
 
 
             delete forma;
@@ -79,12 +78,26 @@ void Celda::recibirExplosion()
         {
             dibujar(escenaActual,posicionX,posicionY,tamanoCeldaActual,tamanoJugadorActual);
         }
+
+    }
+    if (tipo == Tipo::cajaFuerte && resistencia == 1){
+        if (forma != nullptr){
+            if (forma->scene() != nullptr){
+                forma->scene()->removeItem(forma);
+            }
+            delete forma;
+            forma = nullptr;
+        }
+        if (escenaActual != nullptr){
+            dibujar(escenaActual, posicionX, posicionY, tamanoCeldaActual, tamanoJugadorActual);
+        }
     }
 }
 void Celda::dibujar(QGraphicsScene* escena,int x,int y,int tamanoCelda,int tamanoJugador){
     if (forma != nullptr){
         return;
     }
+
 
     QPen borde(Qt::black);
     QBrush relleno;
@@ -125,11 +138,24 @@ void Celda::dibujar(QGraphicsScene* escena,int x,int y,int tamanoCelda,int taman
         }
     }
     else if (tipo == Tipo::cajaFuerte){
-        relleno = QBrush(Qt::darkRed);
+
+
+        static const QPixmap imagenFuerte(":/bloquefuerte");
+        static const QPixmap imagenDanada(":/bloquefuerteroto");
+
+        const QPixmap& imagen = (resistencia == 1) ? imagenDanada : imagenFuerte;
+
+        if (imagen.isNull()){
+            relleno = QBrush(Qt::gray);
+        }
+        else{
+            const QPixmap imagenAjustada = imagen.scaled(tamanoCelda, tamanoCelda, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            relleno = QBrush(imagenAjustada);
+        }
     }
     else if (item != TipoItem::Ninguno){
 
-        static const QPixmap imagenPared(":/piso.png");
+        static  QPixmap imagenPared(":/piso.png");
         if (imagenPared.isNull()){
             relleno = QBrush(Qt::darkGray);
         }else{
@@ -141,7 +167,9 @@ void Celda::dibujar(QGraphicsScene* escena,int x,int y,int tamanoCelda,int taman
         forma = escena->addRect(0, 0,tamanoCelda, tamanoCelda,borde, relleno);
 
         forma->setPos(x, y);
-        forma->setZValue(-1);
+        forma->setZValue(-1.5);
+
+
 
         switch (item){
         case TipoItem::Alcance:{
@@ -245,6 +273,7 @@ void Celda::dibujar(QGraphicsScene* escena,int x,int y,int tamanoCelda,int taman
         forma = escena->addRect(0, 0,tamanoCelda, tamanoCelda,borde, relleno);
 
         forma->setPos(x, y);
+        forma ->setZValue(-1);
     }
     if (tipo == Tipo::vacio && item == TipoItem::Ninguno)
     {

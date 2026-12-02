@@ -24,6 +24,7 @@ class VentanaSeleccionNivel;
 #include "ventanacazafortuna.h"
 #include "controladorjuego.h"
 #include "ventanatipojuego.h"
+#include "ventanainstrucciones.h"
 
 
 
@@ -58,6 +59,7 @@ private:
     void mostrarBienvenida();
     void mostrarInicioSesion();
     void mostrarMenu();
+    void mostrarInstruccions();
 
     void volverMenuDesdeJuego();
     void mostrarAjustes();
@@ -78,6 +80,7 @@ private:
     VentanaTipoJuego* ventanaTipoJuego = nullptr;
     VentanaCazaFortuna* ventanaCazaFortunas = nullptr;
 
+    VentanaInstrucciones* ventanaInstrucciones = nullptr;
 private slots:
     void mostrarRanking();
     void mostrarSeleccionNivel();
@@ -89,6 +92,7 @@ private slots:
     void alSiguienteNivel();
     void alReintentar();
     void mostrarTipoJuego();
+    void mostrarInstrucciones();
 
 };
 

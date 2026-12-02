@@ -9,8 +9,7 @@ class Jugador;
 class Mapa;
 class QGraphicsScene;
 
-class SistemaBombas
-{
+class SistemaBombas{
 public:
     void configurar(Mapa* mapa, QGraphicsScene* escena, Jugador* jugador, GestorEnemigos* enemigos, int tamanoJugador);
     void colocarBomba();

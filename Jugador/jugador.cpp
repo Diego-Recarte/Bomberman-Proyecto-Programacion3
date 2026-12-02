@@ -251,11 +251,13 @@ void Jugador::recogerItem(TipoItem item){
         break;
     }
     case TipoItem::BombaExtra:{
+
          aumentarBombasMaximas();
          items.apilar(item);
         break;
     }
     case TipoItem::Velocidad:{
+
         aumentarVelocidad();
          items.apilar(item);
         break;
@@ -268,8 +270,15 @@ void Jugador::recogerItem(TipoItem item){
         break;
     }
     case TipoItem::masVida:{
+
         aumentarVida();
         items.apilar(item);
+        break;
+    }
+    case TipoItem::Tesoro:{
+
+        items.apilar(item);
+
         break;
     }
     case TipoItem::Ninguno:{
@@ -286,17 +295,17 @@ bool Jugador::calcularCasillaInteraccion(int& fila,int& columna,int dx,int dy) c
         return false;
     }
 
-    const int tamanoCelda = mapa->obtenerTamanoCelda();
+    int tamanoCelda = mapa->obtenerTamanoCelda();
 
     if (tamanoCelda <= 0) {
         return false;
     }
 
-    const int x = static_cast<int>(figura->pos().x());
-    const int y = static_cast<int>(figura->pos().y());
+    int x = static_cast<int>(figura->pos().x());
+    int y = static_cast<int>(figura->pos().y());
 
-    const int puntoX = x + dx + tamanioJugador / 4;
-    const int puntoY = y + dy + tamanioJugador / 4;
+    int puntoX = x + dx + tamanioJugador / 4;
+    int puntoY = y + dy + tamanioJugador / 4;
 
     if (puntoX < 0 || puntoY < 0) {
         return false;

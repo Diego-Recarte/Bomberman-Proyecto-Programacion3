@@ -54,13 +54,15 @@ VentanaPrincipal::VentanaPrincipal(SistemaUsuarios& sistema, QWidget* padre): QW
 
     menu = new VentanaMenu(sistema);
     pantallas->addWidget(menu);
+    ventanaInstrucciones = new VentanaInstrucciones();
+    pantallas->addWidget(ventanaInstrucciones);
     connect(menu, &VentanaMenu::sesionCerrada, this, &VentanaPrincipal::mostrarBienvenida);
     connect(menu, &VentanaMenu::salirSolicitado, this, &QWidget::close);
     connect(menu, &VentanaMenu::cuentaBorrada, this, &VentanaPrincipal::mostrarBienvenida);
     connect(menu, &VentanaMenu::jugarSolicitado, this, &VentanaPrincipal::mostrarModo);
     connect(menu, &VentanaMenu::rankingSolicitado, this, &VentanaPrincipal::mostrarRanking);
     connect(menu, &VentanaMenu::ajustesSolicitados, this, &VentanaPrincipal::mostrarAjustes);
-
+    connect (menu, &VentanaMenu ::instruccionesSolicitadas, this, &VentanaPrincipal ::mostrarInstrucciones );
     connect(inicioSesion, &VentanaInicioSesion::accesoExitoso, this, &VentanaPrincipal::mostrarMenu);
     connect(registro, &VentanaRegistro::registroExitoso, this, &VentanaPrincipal::mostrarMenu);
 
@@ -117,6 +119,8 @@ VentanaPrincipal::VentanaPrincipal(SistemaUsuarios& sistema, QWidget* padre): QW
     connect(ventanaCazaFortunas, &VentanaCazaFortuna::jugarSolicitado, this, &VentanaPrincipal::iniciarModoLibre);
     connect(ventanaCazaFortunas, &VentanaCazaFortuna::salirSolicitado, this, &VentanaPrincipal::mostrarTipoJuego);
 
+
+    connect (ventanaInstrucciones, &VentanaInstrucciones::salirSolicitado, this, &VentanaPrincipal::mostrarMenu);
     mostrarBienvenida();
 }
 VentanaPrincipal::~VentanaPrincipal(){
@@ -281,6 +285,10 @@ void VentanaPrincipal::iniciarModoLibre(){
 void VentanaPrincipal::alReintentar(){
     iniciarNivel(nivelActual);
 }
+void VentanaPrincipal::mostrarInstrucciones(){
+    pantallas->setCurrentWidget(ventanaInstrucciones);
+}
+
 
 void VentanaPrincipal::alTerminarPartida(bool victoria){
     if (victoria) {
