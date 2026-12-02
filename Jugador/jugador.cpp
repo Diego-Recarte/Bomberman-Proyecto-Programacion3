@@ -85,58 +85,38 @@ void Jugador::actualizarMovimiento(Mapa* mapa, int tamanoCelda){
     int x = figura->pos().x();
     int y = figura->pos().y();
 
-    switch (direccion)
-    {
-    case Direccion::Arriba:{
-        int filaDestino = (y - velocidad) / tamanoCelda;
-        int columnaIzquierda = x / tamanoCelda;
-        int columnaDerecha = (x + tamanioJugador - 1) / tamanoCelda;
-
-        if (casillaLibre(mapa, filaDestino, columnaIzquierda) && casillaLibre(mapa, filaDestino, columnaDerecha)){
-
-            figura->moveBy(0, -velocidad);
+    // Revisa toda la caja del jugador a lo largo del movimiento. Esto evita
+    // que se meta en las cajas destructibles al avanzar junto a sus laterales.
+    const auto puedeOcupar = [mapa, tamanoCelda, this](int posX, int posY) {
+        if (posX < 0 || posY < 0 || tamanioJugador <= 0) {
+            return false;
         }
-        break;
-    }
 
-    case Direccion::Abajo:{
-        int filaDestino = (y + tamanioJugador + velocidad-2) / tamanoCelda;
-        int columnaIzquierda = x / tamanoCelda;
-        int columnaDerecha = (x + tamanioJugador - 1) / mapa->obtenerTamanoCelda();
+        const int columnaInicial = posX / tamanoCelda;
+        const int columnaFinal = (posX + tamanioJugador - 1) / tamanoCelda;
+        const int filaInicial = posY / tamanoCelda;
+        const int filaFinal = (posY + tamanioJugador - 1) / tamanoCelda;
 
-        if (!mapa->esObstaculo(filaDestino, columnaIzquierda) &&!mapa->esObstaculo(filaDestino, columnaDerecha) &&casillaLibre(mapa, filaDestino, columnaIzquierda) &&casillaLibre(mapa, filaDestino, columnaDerecha)){
-            figura->moveBy(0, velocidad);
+        for (int fila = filaInicial; fila <= filaFinal; ++fila) {
+            for (int columna = columnaInicial; columna <= columnaFinal; ++columna) {
+                if (mapa->esObstaculo(fila, columna)) {
+                    return false;
+                }
+            }
         }
-        break;
-    }
+        return true;
+    };
 
-    case Direccion::Derecha:{
-        int columnaDestino = (x + tamanioJugador + velocidad-2) / tamanoCelda;
-        int filaSuperior = y / mapa->obtenerTamanoCelda();
-        int filaInferior = (y + tamanioJugador - 1) /tamanoCelda;
-
-        if (casillaLibre(mapa, filaSuperior, columnaDestino) &&casillaLibre(mapa, filaInferior, columnaDestino)){
-            figura->moveBy(velocidad, 0);
+    const int pasos = dx != 0 ? (dx < 0 ? -dx : dx) : (dy < 0 ? -dy : dy);
+    for (int paso = 1; paso <= pasos; ++paso) {
+        const int pasoX = x + (dx < 0 ? -paso : dx > 0 ? paso : 0);
+        const int pasoY = y + (dy < 0 ? -paso : dy > 0 ? paso : 0);
+        if (!puedeOcupar(pasoX, pasoY)) {
+            return;
         }
-        break;
     }
 
-    case Direccion::Izquierda:{
-        int columnaDestino = (x - velocidad) / tamanoCelda;
-        int filaSuperior = y / mapa->obtenerTamanoCelda();
-        int filaInferior = (y + tamanioJugador - 1) / tamanoCelda;
-
-        if (casillaLibre(mapa, filaSuperior, columnaDestino) &&casillaLibre(mapa, filaInferior, columnaDestino)) {
-            figura->moveBy(-velocidad, 0);
-        }
-        break;
-    }
-
-    case Direccion::Null:{
-        break;
-    }
-
-    }
+    figura->moveBy(dx, dy);
 }
 
 bool Jugador::casillaLibre( Mapa* mapa, int fila, int columna) const
