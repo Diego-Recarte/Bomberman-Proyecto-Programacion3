@@ -15,6 +15,7 @@ class VentanaBienvenida;
 class VentanaInicioSesion;
 class VentanaRegistro;
 class SistemaUsuarios;
+class ClienteSockets;
 class VentanaRanking;
 class VentanaAjustes;
 class VentanaSeleccionNivel;
@@ -25,6 +26,7 @@ class VentanaSeleccionNivel;
 #include "controladorjuego.h"
 #include "ventanatipojuego.h"
 #include "ventanainstrucciones.h"
+#include "ventanacooperativo.h"
 
 
 
@@ -39,6 +41,7 @@ private:
 
     QThread* hiloAudio = nullptr;
     GestorAudio* gestorAudio = nullptr;
+    ClienteSockets* sockets = nullptr;
 
     VentanaRanking* ranking = nullptr;
     QStackedWidget* pantallas = nullptr;
@@ -57,6 +60,9 @@ private:
     void mostrarRegistro();
 
     void mostrarBienvenida();
+    void solicitarSesionCompartida();
+    void publicarRankingLocal();
+    void procesarRespuestaSesion(bool aceptado, const QString& mensaje);
     void mostrarInicioSesion();
     void mostrarMenu();
     void mostrarInstruccions();
@@ -67,6 +73,7 @@ private:
 
 
     bool ajustesDesdeJuego = false;
+    bool partidaCooperativa = false;
     void mostrarAjustesDesdeJuego();
     void volverDeAjustes();
     int nivelActual = 0;
@@ -79,6 +86,7 @@ private:
     VentanaModoUnJugador* ventanaModo = nullptr;
     VentanaTipoJuego* ventanaTipoJuego = nullptr;
     VentanaCazaFortuna* ventanaCazaFortunas = nullptr;
+    VentanaCooperativo* ventanaCooperativo = nullptr;
 
     VentanaInstrucciones* ventanaInstrucciones = nullptr;
 private slots:

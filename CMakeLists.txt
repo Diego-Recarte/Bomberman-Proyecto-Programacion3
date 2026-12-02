@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia Network)
 
 add_executable(${PROJECT_NAME}
     controladorjuego.h controladorjuego.cpp
@@ -35,6 +35,9 @@ add_executable(${PROJECT_NAME}
     Enemigos/enemigoAleatorio.h Enemigos/enemigoAleatorio.cpp
     Enemigos/gestorenemigos.h Enemigos/gestorenemigos.cpp Enemigos/nodoenemigo.h
     Recursos.qrc
+    Sockets/descubridorred.h Sockets/descubridorred.cpp
+    Sockets/clientesockets.h Sockets/clientesockets.cpp
+    Sockets/gestorsockets.h Sockets/gestorsockets.cpp
     panelvida.h panelvida.cpp
 
     Enemigos/enemigoPersecutor.h Enemigos/enemigoPersecutor.cpp
@@ -53,13 +56,17 @@ add_executable(${PROJECT_NAME}
     Ventanas/ventanainiciosesion.h Ventanas/ventanainiciosesion.cpp
     Ventanas/ventanaregistro.h Ventanas/ventanaregistro.cpp
     Ventanas/ventanaseleccionnivel.h Ventanas/ventanaseleccionnivel.cpp
-    ventanavictoria.h ventanavictoria.cpp
-    ventanaderrota.h ventanaderrota.cpp
-    ventanamodounjugador.h ventanamodounjugador.cpp
-    ventanacazafortuna.h ventanacazafortuna.cpp
-    ventanatipojuego.h ventanatipojuego.cpp
+
+    Ventanas/ventanavictoria.h Ventanas/ventanavictoria.cpp
+    Ventanas/ventanaderrota.h Ventanas/ventanaderrota.cpp
+    Ventanas/ventanamodounjugador.h Ventanas/ventanamodounjugador.cpp
+    Ventanas/ventanacazafortuna.h Ventanas/ventanacazafortuna.cpp
+    Ventanas/ventanatipojuego.h Ventanas/ventanatipojuego.cpp
+    Ventanas/ventanacooperativo.h Ventanas/ventanacooperativo.cpp
+
     Ventanas/ventanaranking.h Ventanas/ventanaranking.cpp
     Ventanas/ventanaajustes.h Ventanas/ventanaajustes.cpp
+    Ventanas/ventanainstrucciones.h Ventanas/ventanainstrucciones.cpp
 
     nivel.h nivel.cpp
     gestoraudio.h gestoraudio.cpp
@@ -71,8 +78,9 @@ add_executable(${PROJECT_NAME}
     paneltrofeos.h paneltrofeos.cpp
     mejoras.h mejoras.cpp
     panelitems.h panelitems.cpp
-    ventanainstrucciones.h ventanainstrucciones.cpp
+
     panelcuenta.h panelcuenta.cpp
+
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
@@ -89,6 +97,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt6::Widgets
     Qt6::Multimedia
+    Qt6::Network
 )
 
 include(GNUInstallDirs)

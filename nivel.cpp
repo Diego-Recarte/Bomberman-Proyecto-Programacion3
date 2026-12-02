@@ -2,6 +2,7 @@
 
 
 #include <cstdlib>
+#include <algorithm>
 
 NivelConfiguracion Nivel::crear(int numero){
 
@@ -84,5 +85,26 @@ NivelConfiguracion  Nivel::crearAleatorio(){
     }
     }
 
+    return configuracion;
+}
+
+NivelConfiguracion Nivel::crearCooperativo(int cantidadJugadores, quint32 semilla) {
+    NivelConfiguracion configuracion;
+    configuracion.numero = -1;
+    configuracion.nombre = "Cooperativo";
+    configuracion.filas = 25;
+    configuracion.columnas = 35;
+    configuracion.porcentajeCajas = 22;
+    configuracion.porcentajeFuertes = 8;
+    configuracion.enemigosBasicos = 2 * std::clamp(cantidadJugadores, 1, 5);
+    configuracion.enemigosPersecucion = 0;
+    configuracion.enemigosEspectrales = 0;
+    configuracion.tiempoSegundos = 300;
+    configuracion.velocidadJugador = 5;
+    configuracion.enemigosSueltanItems = true;
+    configuracion.musica = "qrc:/musicanivel1";
+    configuracion.cooperativo = true;
+    configuracion.cantidadJugadores = std::clamp(cantidadJugadores, 1, 5);
+    configuracion.semilla = semilla;
     return configuracion;
 }

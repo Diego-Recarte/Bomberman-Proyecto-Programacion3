@@ -2,6 +2,7 @@
 #define VENTANARANKING_H
 
 #include <QWidget>
+#include <QString>
 
 class QLabel;
 class QTableWidget;
@@ -14,6 +15,7 @@ public:
     explicit VentanaRanking(SistemaUsuarios& sistema, QWidget* padre = nullptr);
 
     void actualizarRanking();
+    void actualizarRankingRemoto(const QString& rankingJson);
 
 signals:
     void volverSolicitado();

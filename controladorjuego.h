@@ -9,6 +9,8 @@
 #include "sistemabombas.h"
 #include "nivel.h"
 #include "animadorjugador.h"
+#include <QList>
+#include <QPointF>
 
 
 class QGraphicsScene;
@@ -48,6 +50,13 @@ public:
     int obtenerBombasExtra() const;
     int obtenerTesoros() const;
     PilaItem& obtenerItems();
+    QPointF obtenerPosicionJugador() const;
+    void establecerModoCooperativo(bool activo);
+    bool consumirBombaCooperativa(int& x, int& y, int& alcance);
+    bool colocarBombaRemota(int x, int y, int alcance, int duracionMs);
+    void establecerPuntoSpawn(int indice);
+    QPointF obtenerPosicionSpawn(int indice) const;
+    int agregarOleadaCooperativa(int numeroOleada, const QList<QPoint>& posicionesJugadores);
 
 private:
     QGraphicsScene* escena = nullptr;
@@ -61,6 +70,11 @@ private:
     AnimadorJugador animador;
     NivelConfiguracion config;
     bool entradaBloqueada = false;
+    bool modoCooperativo = false;
+    bool bombaCooperativaPendiente = false;
+    int bombaCooperativaX = 0;
+    int bombaCooperativaY = 0;
+    int bombaCooperativaAlcance = 0;
      void aplicarMejoras();
 
 };

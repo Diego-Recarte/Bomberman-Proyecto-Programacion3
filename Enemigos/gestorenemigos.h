@@ -1,6 +1,8 @@
 #ifndef GESTORENEMIGOS_H
 #define GESTORENEMIGOS_H
 
+#include <QPoint>
+#include <QList>
 
 class ColaBomba;
 class Enemigo;
@@ -29,6 +31,10 @@ public:
     int agregarElites(Mapa* mapa, QGraphicsScene* escena, int filaJugador, int columnaJugador,int cantidad, int tamJugador, Jugador* jugador);
     void establecerSoltarBonificaciones(bool valor);
     bool asignarTesoroAleatorio();
+    int agregarOleadaCooperativa(Mapa* mapa, QGraphicsScene* escena,
+                                 const QList<QPoint>& posicionesJugadores,
+                                 int cantidadJugadores, int numeroOleada,
+                                 int tamJugador, Jugador* objetivoEnemigo);
 private:
     NodoEnemigo* primerosEnemigos = nullptr;
     NodoEnemigo* ultimosEnemigos = nullptr;
