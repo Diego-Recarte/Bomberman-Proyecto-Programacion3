@@ -39,8 +39,10 @@ public:
     bool consumirSonidoPortal();
     bool consumirSonidoDano();
     bool consumirSonidoCaja();
+    bool consumirSonidoItemEstrella();
     void mostrarMuerteJugador();
     void mostrarVictoriaJugador();
+    int obtenerEstrellas() const;
 
     bool victoriaAlcanzada() const;
     void invocarElites(int cantidad);

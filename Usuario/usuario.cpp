@@ -17,7 +17,7 @@ int Usuario::obtenerTrofeos(){
     return trofeos;
 }
 int Usuario::obtenerPuntaje(){
-    return trofeos * nivel;
+    return (trofeos * nivel) +estrellas;
 }
 
 
@@ -54,3 +54,19 @@ bool Usuario::sumarTrofeo(){
     ++trofeos;
     return true;
 }
+
+
+int Usuario::obtenerEstrellas(){
+    return estrellas;
+}
+
+void Usuario::sumarEstrellas(int cantidad){
+    if (cantidad > 0) {
+        estrellas += cantidad;
+    }
+}
+
+void Usuario::establecerEstrellas(int cantidad){
+    estrellas = cantidad < 0 ? 0 : cantidad;
+}
+

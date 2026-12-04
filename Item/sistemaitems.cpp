@@ -46,6 +46,12 @@ void SistemaItems::actualizar()
         celda->consumirItem();
         return;
     }
+    if (item == TipoItem::Estrella) {
+        jugador->recogerEstrella();
+        celda->consumirItem();
+        sonidoEstrellaPendiente = true;
+        return;
+    }
 
     jugador->recogerItem(item);
     celda->consumirItem();
@@ -111,4 +117,10 @@ bool SistemaItems::esjugadorEnPortal() const {
 
 bool SistemaItems::tesoroObtenido() const {
     return tesoroEnMano;
+}
+
+bool SistemaItems::consumirSonidoItemEstrella(){
+    const bool resultado = sonidoEstrellaPendiente;
+    sonidoEstrellaPendiente = false;
+    return resultado;
 }

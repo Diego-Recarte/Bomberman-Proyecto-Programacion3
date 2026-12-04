@@ -22,7 +22,6 @@
         <file alias="sonidoeliminar">Assets/efectos/sonidoeliminar.mp3</file>
         <file alias="sonidoexplosion">Assets/efectos/sonidoexplosion.mp3</file>
         <file alias="sonidoportal">Assets/efectos/sonidoportal.mp3</file>
-        <file alias="misioncompletada">Assets/musica/misioncompletada.mp3</file>
         <file alias="misionfallida">Assets/musica/misionfallida.mp3</file>
         <file alias="musicainicial">Assets/musica/musicainicial.mp3</file>
         <file alias="musicamenu">Assets/musica/musicamenu.mp3</file>
@@ -57,5 +56,8 @@
         <file alias="imagennivel1">Assets/Partida/imagennivel1.png</file>
         <file alias="imagennivel2">Assets/Partida/imagennivel2.png</file>
         <file alias="imagennivel3">Assets/Partida/imagennivel3.png</file>
+        <file alias="misioncompletada">Assets/musica/misioncompletada.mp3</file>
+        <file alias="estrella">Assets/Items/estrella.png</file>
+        <file alias="musicaestrella">Assets/efectos/musicaestrella.mp3</file>
     </qresource>
 </RCC>

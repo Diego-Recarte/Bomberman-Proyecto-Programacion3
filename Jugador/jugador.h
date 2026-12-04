@@ -61,6 +61,12 @@ public:
     void recogerItem(TipoItem item);
     PilaItem& obtenerItems();
 
+    int obtenerEstrellas() const;
+
+
+    void recogerEstrella();
+
+
 
 
 
@@ -87,6 +93,8 @@ private:
 
     ColaBomba  bombas;
     bool casillaLibre(Mapa* mapa, int fila, int columna) const;
+
+    int estrellas =0;
 
 
 };

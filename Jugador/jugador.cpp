@@ -260,6 +260,10 @@ void Jugador::recogerItem(TipoItem item){
 
         break;
     }
+    case TipoItem::Estrella:{
+        recogerEstrella();
+        break;
+    }
     case TipoItem::Ninguno:{
 
         break;
@@ -308,4 +312,12 @@ void Jugador::aumentarInmunidad(int milisegundos){
 }
 void Jugador::aumentarAlcance(){
     alcance++;
+}
+
+int Jugador::obtenerEstrellas() const{
+    return estrellas;
+}
+
+void Jugador::recogerEstrella(){
+    estrellas++;
 }

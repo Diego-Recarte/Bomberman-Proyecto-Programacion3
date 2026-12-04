@@ -38,6 +38,7 @@ public:
     bool tesoroRecogido() const;
     void configurarCooperativo(const QStringList& jugadores, const QString& usuarioLocal);
     void procesarEventoCooperativo(const QString& envelopeJson);
+    int obtenerEstrellas() const;
 
 
 
@@ -118,6 +119,9 @@ private:
     void publicarPosicionCooperativa();
     QList<QPoint> obtenerPosicionesJugadoresEnCasillas() const;
 
+
+    QGraphicsPixmapItem* itemEstrella = nullptr;
+    QGraphicsTextItem* textoEstrellas = nullptr;
 
 
 

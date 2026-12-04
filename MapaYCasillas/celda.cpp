@@ -244,6 +244,18 @@ void Celda::dibujar(QGraphicsScene* escena,int x,int y,int tamanoCelda,int taman
             break;
 
         }
+        case TipoItem::Estrella:{
+
+            static const QPixmap imagenEstrella(":/estrella");
+            if (imagenEstrella.isNull()){
+                relleno = QBrush(Qt::yellow);
+            }else{
+                const QPixmap imagenAjustada = imagenEstrella.scaled(tamanoJugador*2,tamanoJugador*2,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+                relleno = QBrush(imagenAjustada);
+            }
+            break;
+
+        }
         case TipoItem::Ninguno:{
 
             break;

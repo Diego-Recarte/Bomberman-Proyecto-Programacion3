@@ -59,6 +59,7 @@ void GestorAudio::prepararEfectos(){
     efectoMasVida = crearEfecto("qrc:/sonidomasvidas");
      efectoMasBombas =  crearEfecto("qrc:/sonidomasbombas");
      efectoVelocidad = crearEfecto("qrc:/sonidomasvelocidad");
+     efectoEstrella= crearEfecto("qrc:/musicaestrella");
 
 }
 
@@ -91,6 +92,12 @@ void GestorAudio::sonarPortal(){
     }
 }
 
+
+void GestorAudio::sonarEstrella(){
+    if (efectoEstrella != nullptr) {
+        efectoEstrella->play();
+    }
+}
 
 void GestorAudio::sonarCaja(){
     if (efectoCaja != nullptr) {
@@ -169,9 +176,9 @@ void GestorAudio::aplicarVolumenEfectos(){
         }
     }
 
-    QSoundEffect* simples[7] = {efectoBoton,efectoCura,efectoPortal,efectoCaja,efectoMasVida,efectoMasBombas,efectoVelocidad};
+    QSoundEffect* simples[8] = {efectoBoton,efectoCura,efectoPortal,efectoCaja,efectoMasVida,efectoMasBombas,efectoVelocidad, efectoEstrella};
 
-    for (int i = 0; i < 7; ++i) {
+    for (int i = 0; i < 8; ++i) {
         if (simples[i] != nullptr) {
             simples[i]->setVolume(volumenEfectos);
         }

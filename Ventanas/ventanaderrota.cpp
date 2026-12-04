@@ -17,17 +17,25 @@ VentanaDerrota::VentanaDerrota(QWidget* padre) : QWidget(padre){
 
     btnReintentar = new QPushButton("Reintentar", this);
     btnReintentar->setFixedSize(350, 70);
-    btnReintentar->setStyleSheet("font-size: 20px; background-color: #2980b9; color: white; border-radius: 10px;");
-
+    btnReintentar->setStyleSheet(
+        "font-size: 20px;"
+        "background-color: rgba(0, 0, 0, 140);"
+        "color: white;"
+        "border-radius: 10px;"
+        );
     btnSalir = new QPushButton("Salir", this);
     btnSalir->setFixedSize(350, 70);
-    btnSalir->setStyleSheet("font-size: 20px; background-color: #7f8c8d; color: white; border-radius: 10px;");
-
-    layout->addStrut(4);
+    btnSalir->setStyleSheet(
+        "font-size: 20px;"
+        "background-color: rgba(0, 0, 0, 140);"
+        "color: white;"
+        "border-radius: 10px;"
+        );
+    layout->addStretch(4);
     layout->addSpacing(30);
     layout->addWidget(btnReintentar);
     layout->addWidget(btnSalir);
-    layout->addStrut(2);
+    layout->addStretch(2);
 
     connect(btnReintentar, &QPushButton::clicked, this, &VentanaDerrota::reintentarSolicitado);
     connect(btnSalir, &QPushButton::clicked, this, &VentanaDerrota::salirSolicitado);
