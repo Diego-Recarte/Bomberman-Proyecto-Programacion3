@@ -1,4 +1,6 @@
 #include "sistemausuarios.h"
+#include <algorithm>
+#include <cctype>
 
 bool SistemaUsuarios::registrar(const std::string& nombre,const std::string& contrasena,std::string& error){
     error.clear();
@@ -6,8 +8,23 @@ bool SistemaUsuarios::registrar(const std::string& nombre,const std::string& con
     if (nombre.empty() || contrasena.empty()) {
         error = "El nombre y la contraseña son obligatorios.";
         return false;
+    }//Importante comprobar esto para que no nos rompan el archivo de usuarios
+    if (nombre.find('|') != std::string::npos || contrasena.find('|') != std::string::npos) {
+        error = "El nombre y la contraseña no pueden contener el carácter '|'.";
+        return false;
     }
 
+    auto minusculas = [](std::string texto) {
+        std::transform(texto.begin(), texto.end(), texto.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return texto;
+    };
+    for (int i = 0; i < usuarios.obtenerCantidad(); ++i) {
+        if (minusculas(usuarios.obtenerPorIndice(i)->usuario.obtenerNombre()) == minusculas(nombre)) {
+            error = "Ese nombre de usuario ya está registrado.";
+            return false;
+        }
+    }
     if (usuarios.buscarPorNombre(nombre) != nullptr) {
         error = "Ese nombre de usuario ya está registrado.";
         return false;

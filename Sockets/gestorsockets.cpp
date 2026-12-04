@@ -390,6 +390,11 @@ void GestorSockets::procesarSolicitud(QTcpSocket* socket, const QJsonObject& sol
                                {QStringLiteral("mensaje"), QStringLiteral("La sala está llena o ya comenzó.")}});
             return;
         }
+        if (salaPorUsuario.value(usuario) == id) {
+            responder(socket, {{QStringLiteral("tipo"), QStringLiteral("sala_error")},
+                               {QStringLiteral("mensaje"), QStringLiteral("Ya estás en esta sala.")}});
+            return;
+        }
         if (salaPorUsuario.contains(usuario)) quitarDeSala(usuario);
         jugadores.append(usuario);
         sala.insert(QStringLiteral("jugadores"), jugadores);

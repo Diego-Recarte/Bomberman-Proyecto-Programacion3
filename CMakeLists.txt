@@ -82,6 +82,8 @@ add_executable(${PROJECT_NAME}
     trofeos.h trofeos.cpp
 
     mejoras.h mejoras.cpp
+    Ventanas/listasala.h Ventanas/listasala.cpp
+
 
 
 )

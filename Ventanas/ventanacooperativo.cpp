@@ -1,4 +1,5 @@
 #include "ventanacooperativo.h"
+#include "listasala.h"
 
 #include <QCheckBox>
 #include <QAbstractItemView>
@@ -101,16 +102,26 @@ void VentanaCooperativo::actualizarListaSalas(const QString& json) {
     QJsonParseError error;
     const QJsonDocument documento = QJsonDocument::fromJson(json.toUtf8(), &error);
     if (error.error != QJsonParseError::NoError || !documento.isArray()) return;
-    const QJsonArray salas = documento.array();
-    tablaSalas->setRowCount(salas.size());
-    for (int i = 0; i < salas.size(); ++i) {
-        const QJsonObject sala = salas.at(i).toObject();
-        auto* nombre = new QTableWidgetItem(sala.value(QStringLiteral("nombre")).toString());
-        nombre->setData(Qt::UserRole, sala.value(QStringLiteral("id")).toString());
-        tablaSalas->setItem(i, 0, nombre);
-        tablaSalas->setItem(i, 1, new QTableWidgetItem(sala.value(QStringLiteral("admin")).toString()));
-        tablaSalas->setItem(i, 2, new QTableWidgetItem(QStringLiteral("%1/%2").arg(sala.value(QStringLiteral("jugadores")).toInt()).arg(sala.value(QStringLiteral("maxJugadores")).toInt())));
-        tablaSalas->setItem(i, 3, new QTableWidgetItem(sala.value(QStringLiteral("inicioAutomatico")).toBool() ? QStringLiteral("Automático") : QStringLiteral("Manual")));
+    ListaSalas lista;
+    for (const QJsonValue& valor : documento.array()) {
+        const QJsonObject s = valor.toObject();
+        lista.agregar(s.value(QStringLiteral("id")).toString(),
+                      s.value(QStringLiteral("nombre")).toString(),
+                      s.value(QStringLiteral("admin")).toString(),
+                      s.value(QStringLiteral("jugadores")).toInt(),
+                      s.value(QStringLiteral("maxJugadores")).toInt(),
+                      s.value(QStringLiteral("inicioAutomatico")).toBool());
+    }
+
+    tablaSalas->setRowCount(lista.obtenerCantidad());
+    int fila = 0;
+    for (NodoSala* nodo = lista.obtenerPrimero(); nodo != nullptr; nodo = nodo->siguiente, ++fila) {
+        auto* nombre = new QTableWidgetItem(nodo->nombre);
+        nombre->setData(Qt::UserRole, nodo->id);
+        tablaSalas->setItem(fila, 0, nombre);
+        tablaSalas->setItem(fila, 1, new QTableWidgetItem(nodo->admin));
+        tablaSalas->setItem(fila, 2, new QTableWidgetItem(QStringLiteral("%1/%2").arg(nodo->jugadores).arg(nodo->maxJugadores)));
+        tablaSalas->setItem(fila, 3, new QTableWidgetItem(nodo->inicioAutomatico ? QStringLiteral("Automático") : QStringLiteral("Manual")));
     }
 }
 
@@ -148,6 +159,7 @@ void VentanaCooperativo::procesarEventoSala(const QString& json) {
             }
             return;
         }
+
         idSalaActual = sala.value(QStringLiteral("id")).toString();
         soyAdmin = sala.value(QStringLiteral("admin")).toString() == usuarioActual;
         mostrarEstadoSala(sala);
