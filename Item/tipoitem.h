@@ -11,6 +11,7 @@ enum class TipoItem
     cura,
 
     Portal,
-    Tesoro
+    Tesoro,
+    Estrella
 };
 #endif // TIPOITEM_H

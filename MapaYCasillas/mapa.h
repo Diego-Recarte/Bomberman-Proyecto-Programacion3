@@ -21,6 +21,7 @@ Celda* obtenerCelda(int fila, int columna);
 int obtenerFilas() const;
 int obtenerColumnas() const;
 int obtenerTamanoCelda() const;
+bool colocarEstrellas(int cantidad);
 
 
 private:

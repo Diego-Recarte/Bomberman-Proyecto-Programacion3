@@ -15,6 +15,7 @@ public:
     bool consumirSonidoPortal();
     bool esjugadorEnPortal() const;
     bool tesoroObtenido() const;
+    bool consumirSonidoItemEstrella();
 
 private:
     Mapa* mapa = nullptr;
@@ -28,6 +29,7 @@ private:
     bool sonidoPortalPendiente = false;
     bool jugadorSobrePortal = false;
     bool tesoroEnMano = false;
+    bool sonidoEstrellaPendiente = false;
 
 };
 

@@ -16,8 +16,7 @@ ControladorJuego::ControladorJuego(QGraphicsScene* escena, const NivelConfigurac
     }
 
     mapa = new Mapa(config.filas, config.columnas, 70);
-    mapa->crearMapa(config.porcentajeCajas, config.porcentajeFuertes,
-                    config.cooperativo ? std::clamp(config.cantidadJugadores, 1, 5) : 1);
+    mapa->crearMapa(config.porcentajeCajas, config.porcentajeFuertes,config.cooperativo ? std::clamp(config.cantidadJugadores, 1, 5) : 1);
 
 
     bool tesoroEnCaja = (config.numero == 0 && rand() % 2 == 0);
@@ -25,11 +24,13 @@ ControladorJuego::ControladorJuego(QGraphicsScene* escena, const NivelConfigurac
         mapa->colocarTesoroEnCaja();
     }
     mapa->dibujar(escena, tamanoJugador);
-
+    if (config.numero == 0) {
+        mapa->colocarEstrellas(5);
+    }
     jugador = new Jugador(100, 100, tamanoJugador, config.velocidadJugador, mapa);
     escena->addItem(jugador->obtenerFigura());
     animador.configurar(jugador->obtenerFigura(), ":/bomberman", tamanoJugador*3);
-     aplicarMejoras();
+    aplicarMejoras();
 
     enemigos.establecerSoltarBonificaciones(config.enemigosSueltanItems);
     if (config.cooperativo) {
@@ -183,6 +184,9 @@ bool ControladorJuego::consumirSonidoDano(){
 bool ControladorJuego::consumirSonidoItemAlcance(){
     return sistemaBombas.consumirSonidoItemAlcance();
 }
+bool ControladorJuego::consumirSonidoItemEstrella(){
+    return sistemaItems.consumirSonidoItemEstrella();
+}
 
 void ControladorJuego::mostrarMuerteJugador(){
     animador.mostrarMuerte();
@@ -227,6 +231,10 @@ PilaItem& ControladorJuego::obtenerItems(){
     return jugador->obtenerItems();
 }
 
+int ControladorJuego::obtenerEstrellas() const{
+    return jugador != nullptr ? jugador->obtenerEstrellas() : 0;
+}
+
 QPointF ControladorJuego::obtenerPosicionJugador() const {
     return jugador != nullptr && jugador->obtenerFigura() != nullptr
         ? jugador->obtenerFigura()->pos() : QPointF();
@@ -240,16 +248,14 @@ void ControladorJuego::establecerPuntoSpawn(int indice) {
     if (!modoCooperativo || mapa == nullptr || jugador == nullptr || jugador->obtenerFigura() == nullptr) return;
     const QPoint spawn = mapa->obtenerPuntoSpawn(std::clamp(indice, 0, 4));
     const int celda = mapa->obtenerTamanoCelda();
-    jugador->obtenerFigura()->setPos(spawn.x() * celda + (celda - tamanoJugador) / 2,
-                                     spawn.y() * celda + (celda - tamanoJugador) / 2);
+    jugador->obtenerFigura()->setPos(spawn.x() * celda + (celda - tamanoJugador) / 2, spawn.y() * celda + (celda - tamanoJugador) / 2);
 }
 
 QPointF ControladorJuego::obtenerPosicionSpawn(int indice) const {
     if (mapa == nullptr) return QPointF();
     const QPoint spawn = mapa->obtenerPuntoSpawn(std::clamp(indice, 0, 4));
     const int celda = mapa->obtenerTamanoCelda();
-    return QPointF(spawn.x() * celda + (celda - tamanoJugador) / 2,
-                   spawn.y() * celda + (celda - tamanoJugador) / 2);
+    return QPointF(spawn.x() * celda + (celda - tamanoJugador) / 2,spawn.y() * celda + (celda - tamanoJugador) / 2);
 }
 
 int ControladorJuego::agregarOleadaCooperativa(int numeroOleada, const QList<QPoint>& posicionesJugadores) {
@@ -258,8 +264,7 @@ int ControladorJuego::agregarOleadaCooperativa(int numeroOleada, const QList<QPo
         const quint32 semillaOleada = config.semilla ^ (0x9e3779b9u * static_cast<quint32>(numeroOleada));
         srand(semillaOleada);
     }
-    return enemigos.agregarOleadaCooperativa(mapa, escena, posicionesJugadores,
-        std::clamp(config.cantidadJugadores, 1, 5), numeroOleada, tamanoJugador, jugador);
+    return enemigos.agregarOleadaCooperativa(mapa, escena, posicionesJugadores,std::clamp(config.cantidadJugadores, 1, 5), numeroOleada, tamanoJugador, jugador);
 }
 
 bool ControladorJuego::consumirBombaCooperativa(int& x, int& y, int& alcance) {
@@ -276,6 +281,5 @@ bool ControladorJuego::colocarBombaRemota(int x, int y, int alcance, int duracio
         || alcance <= 0 || duracionMs <= 0 || x < 0 || y < 0
         || x >= mapa->obtenerColumnas() * mapa->obtenerTamanoCelda()
         || y >= mapa->obtenerFilas() * mapa->obtenerTamanoCelda()) return false;
-    return jugador->obtenerBombas().agregar(y, x, duracionMs, alcance, escena,
-                                             mapa->obtenerTamanoCelda(), tamanoJugador);
+    return jugador->obtenerBombas().agregar(y, x, duracionMs, alcance, escena, mapa->obtenerTamanoCelda(), tamanoJugador);
 }

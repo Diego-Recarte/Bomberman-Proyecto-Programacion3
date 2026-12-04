@@ -27,6 +27,7 @@ public slots:
     void sonarVelocidad();
     void sonarMasVida();
     void sonarMasBombas();
+    void sonarEstrella();
 
     void reproducirEfecto(const QString& nombre);
 
@@ -56,12 +57,14 @@ private:
     int indiceDano = 0;
     int indiceEliminar = 0;
 
+    QSoundEffect* efectoBoton = nullptr;
     QSoundEffect* efectoCura = nullptr;
     QSoundEffect* efectoPortal = nullptr;
     QSoundEffect* efectoCaja = nullptr;
     QSoundEffect* efectoMasVida = nullptr;
     QSoundEffect* efectoMasBombas = nullptr;
     QSoundEffect* efectoVelocidad = nullptr;
+     QSoundEffect* efectoEstrella = nullptr;
 
     float volumenMusica = 0.7f;
     float volumenEfectos = 0.9f;

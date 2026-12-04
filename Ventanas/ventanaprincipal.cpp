@@ -431,12 +431,17 @@ void VentanaPrincipal::alTerminarPartida(bool victoria){
             } else if (juego != nullptr && juego->tesoroRecogido() && u->sumarTrofeo()) {
                 trofeoGanado = u->obtenerTrofeos();
             }
+
+            if (juego != nullptr) {
+                u->sumarEstrellas(juego->obtenerEstrellas());
+            }
+
             sistema.guardarUsuariosEnArchivo();
             publicarRankingLocal();
         }
 
-
-        ventanaVictoria->configurar(trofeoGanado, nivelActual == 0);
+        int estrellas = juego != nullptr ? juego->obtenerEstrellas() : 0;
+        ventanaVictoria->configurar(trofeoGanado, nivelActual == 0, estrellas);
     }
 
     QTimer::singleShot(1500, this, [this, victoria]() {
@@ -451,7 +456,7 @@ void VentanaPrincipal::alTerminarPartida(bool victoria){
             cambiarMusica("qrc:/misionfallida");
             pantallas->setCurrentWidget( ventanaDerrota);
         }
-          });
+    });
 }
 
 void VentanaPrincipal::alSiguienteNivel(){

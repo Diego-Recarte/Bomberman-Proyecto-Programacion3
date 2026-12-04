@@ -1,7 +1,7 @@
 #include "gestoraudio.h"
 #include <QUrl>
 #include <QMetaObject>
-#include <QDebug>
+
 
 
 GestorAudio::GestorAudio(QObject* padre): QObject(padre){
@@ -59,6 +59,7 @@ void GestorAudio::prepararEfectos(){
     efectoMasVida = crearEfecto("qrc:/sonidomasvidas");
      efectoMasBombas =  crearEfecto("qrc:/sonidomasbombas");
      efectoVelocidad = crearEfecto("qrc:/sonidomasvelocidad");
+     efectoEstrella= crearEfecto("qrc:/musicaestrella");
 
 }
 
@@ -71,7 +72,7 @@ void GestorAudio::sonarExplosion(){
 }
 
 void GestorAudio::sonarDano(){
-    qDebug() << "3: sonarDano ejecutado";
+
     reproducirGrupo(grupoDano, indiceDano);
 }
 
@@ -91,6 +92,12 @@ void GestorAudio::sonarPortal(){
     }
 }
 
+
+void GestorAudio::sonarEstrella(){
+    if (efectoEstrella != nullptr) {
+        efectoEstrella->play();
+    }
+}
 
 void GestorAudio::sonarCaja(){
     if (efectoCaja != nullptr) {
@@ -169,9 +176,15 @@ void GestorAudio::aplicarVolumenEfectos(){
         }
     }
 
+<<<<<<< HEAD
     QSoundEffect* simples[6] = {efectoCura,efectoPortal,efectoCaja,efectoMasVida,efectoMasBombas,efectoVelocidad};
 
     for (int i = 0; i < 6; ++i) {
+=======
+    QSoundEffect* simples[8] = {efectoBoton,efectoCura,efectoPortal,efectoCaja,efectoMasVida,efectoMasBombas,efectoVelocidad, efectoEstrella};
+
+    for (int i = 0; i < 8; ++i) {
+>>>>>>> 1355c984716e3cbcb9a36611bbf8c0ab05be7790
         if (simples[i] != nullptr) {
             simples[i]->setVolume(volumenEfectos);
         }

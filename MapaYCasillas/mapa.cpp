@@ -238,3 +238,35 @@ bool Mapa::colocarTesoroEnCaja(){
             }
     return false;
 }
+
+bool Mapa::colocarEstrellas(int cantidad){
+    if (mapa == nullptr || cantidad <= 0) return false;
+
+    int colocadas = 0;
+
+    for (int intento = 0; intento < 500 && colocadas < 2; ++intento) {
+        const int fila = 1 + rand() % (filas - 2);
+        const int columna = 1 + rand() % (columnas - 2);
+
+        Celda* celda = obtenerCelda(fila, columna);
+        if (celda == nullptr) continue;
+        if (celda->obtenerTipo() != Tipo::vacio) continue;
+        if (celda->obtenerItem() != TipoItem::Ninguno) continue;
+
+        celda->colocarItem(TipoItem::Estrella);
+        ++colocadas;
+    }
+
+    for (int intento = 0; intento < 500 && colocadas < 4; ++intento) {
+        const int fila = 1 + rand() % (filas - 2);
+        const int columna = 1 + rand() % (columnas - 2);
+        Celda* celda = obtenerCelda(fila, columna);
+        if (celda == nullptr) continue;
+        if (!celda->esDestructible()) continue;
+        if (celda->obtenerItem() != TipoItem::Ninguno) continue;
+        celda->asignarItem(TipoItem::Estrella);
+        ++colocadas;
+    }
+
+    return colocadas == cantidad;
+}

@@ -13,6 +13,7 @@ private:
     int nivel;
     int trofeos;
     int volumenMusica;
+    int estrellas;
     int volumenEfectos;
 
 public:
@@ -29,6 +30,12 @@ public:
     void establecerVolumenMusica(int volumen);
     void establecerVolumenEfectos(int volumen);
 
+    int obtenerEstrellas();
+    void sumarEstrellas(int cantidad);
+    void establecerEstrellas(int cantidad);
+
 };
+
+
 
 #endif // USUARIO_H

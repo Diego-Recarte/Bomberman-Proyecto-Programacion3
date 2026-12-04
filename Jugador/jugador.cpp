@@ -19,8 +19,7 @@ Jugador::Jugador(int x, int y, int tamanio, int velocidadInicial, Mapa* mapa): m
       vidaMaxima=3;
 }
 
-Jugador::~Jugador()
-{
+Jugador::~Jugador(){
     if (figura != nullptr) {
         if (figura->scene() != nullptr) {
             figura->scene()->removeItem(figura);
@@ -261,6 +260,10 @@ void Jugador::recogerItem(TipoItem item){
 
         break;
     }
+    case TipoItem::Estrella:{
+        recogerEstrella();
+        break;
+    }
     case TipoItem::Ninguno:{
 
         break;
@@ -309,4 +312,12 @@ void Jugador::aumentarInmunidad(int milisegundos){
 }
 void Jugador::aumentarAlcance(){
     alcance++;
+}
+
+int Jugador::obtenerEstrellas() const{
+    return estrellas;
+}
+
+void Jugador::recogerEstrella(){
+    estrellas++;
 }

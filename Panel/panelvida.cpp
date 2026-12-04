@@ -25,8 +25,7 @@ PanelVida::PanelVida(QGraphicsScene* escena, int x, int y)
 
 PanelVida::~PanelVida()
 {
-    while (primero != nullptr)
-    {
+    while (primero != nullptr){
         NodoCorazon* eliminar = primero;
         primero = primero->siguiente;
 

@@ -174,7 +174,7 @@ void VentanaJuego::crearInterfaz(int Panelx){
         itemReloj->setPixmap(imagenReloj.scaled( 200, 200, Qt::KeepAspectRatio, Qt::SmoothTransformation ) );
     }
 
-    itemReloj->setPos(Panelx, 320);
+    itemReloj->setPos(Panelx, 330);
     itemReloj->setZValue(102);
     escena->addItem(itemReloj);
 
@@ -185,7 +185,7 @@ void VentanaJuego::crearInterfaz(int Panelx){
     textoTiempo->setDefaultTextColor(Qt::white);
     textoTiempo->setFont(QFont("Arial", 60, QFont::Bold));
 
-    textoTiempo->setPos(Panelx + 190, 370);
+    textoTiempo->setPos(Panelx + 190, 430);
 
     textoTiempo->setZValue(102);
 
@@ -198,6 +198,23 @@ void VentanaJuego::crearInterfaz(int Panelx){
     panelVida = new PanelVida(escena, Panelx + 40, 50);
     panelItems = new PanelItems(escena, Panelx + 20, 180);
 
+
+
+    if (config.numero==0){
+
+        QPixmap imagenEstrella(":/estrella");
+
+        itemEstrella = new QGraphicsPixmapItem(imagenEstrella.scaled(150, 150, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        itemEstrella->setPos(Panelx + 30, 600);
+        itemEstrella->setZValue(102);
+        escena->addItem(itemEstrella);
+
+        textoEstrellas = escena->addText("0");
+        textoEstrellas->setDefaultTextColor(Qt::white);
+        textoEstrellas->setFont(QFont("Arial", 90, QFont::Bold));
+        textoEstrellas->setPos(Panelx + 180, 610);
+        textoEstrellas->setZValue(102);
+    }
 
 
     actualizarInterfazVida();
@@ -226,6 +243,13 @@ void VentanaJuego::actualizarPartida(){
         finalizarPartida(true);
     }
 
+
+
+    if (textoEstrellas != nullptr) {
+
+        textoEstrellas->setPlainText(QString::number(controlador->obtenerEstrellas()));
+    }
+
     if (controlador->consumirSonidoItemAlcance()) {
         emit solicitudEfecto("itemAlcance");
     }
@@ -250,6 +274,9 @@ void VentanaJuego::actualizarPartida(){
     }
     if (controlador->consumirSonidoCaja()) {
         emit solicitudEfecto("sonarCaja");
+    }
+    if (controlador->consumirSonidoItemEstrella()) {
+        emit solicitudEfecto("sonarEstrella");
     }
 
 
@@ -279,8 +306,7 @@ void VentanaJuego::finalizarPartida(bool victoria){
     }
     estadoPartida = victoria ? EstadoPartida::Victoria : EstadoPartida::Derrota;
     if (cooperativoActivo && victoria && !procesandoResultadoCooperativoRemoto) {
-        const QJsonObject resultado{{QStringLiteral("accion"), QStringLiteral("resultado")},
-                                    {QStringLiteral("victoria"), true}};
+        const QJsonObject resultado{{QStringLiteral("accion"), QStringLiteral("resultado")},{QStringLiteral("victoria"), true}};
         emit eventoCooperativoSolicitado(QString::fromUtf8(QJsonDocument(resultado).toJson(QJsonDocument::Compact)));
     }
     if (controlador != nullptr) {
@@ -427,6 +453,17 @@ bool VentanaJuego::tesoroRecogido() const {
     return controlador != nullptr && controlador->tesoroRecogido();
 }
 
+
+
+
+
+
+
+
+
+
+
+
 void VentanaJuego::configurarCooperativo(const QStringList& jugadores, const QString& usuarioLocal) {
     jugadoresCooperativos = jugadores.mid(0, 5);
     usuarioCooperativoLocal = usuarioLocal;
@@ -527,12 +564,14 @@ QList<QPoint> VentanaJuego::obtenerPosicionesJugadoresEnCasillas() const {
     constexpr qreal tamanoCelda = 70.0;
     constexpr qreal offsetCentroJugador = 7.0; // Jugador::obtenerFila/ColumnaActual usa tamaño / 4.
     const QPointF propia = controlador->obtenerPosicionJugador();
-    posiciones.append(QPoint(static_cast<int>((propia.x() + offsetCentroJugador) / tamanoCelda),
-                             static_cast<int>((propia.y() + offsetCentroJugador) / tamanoCelda)));
+    posiciones.append(QPoint(static_cast<int>((propia.x() + offsetCentroJugador) / tamanoCelda),  static_cast<int>((propia.y() + offsetCentroJugador) / tamanoCelda)));
     for (QGraphicsRectItem* avatar : avataresRemotos) {
         if (avatar == nullptr || !avatar->isVisible()) continue;
-        posiciones.append(QPoint(static_cast<int>((avatar->x() + offsetCentroJugador) / tamanoCelda),
-                                 static_cast<int>((avatar->y() + offsetCentroJugador) / tamanoCelda)));
+        posiciones.append(QPoint(static_cast<int>((avatar->x() + offsetCentroJugador) / tamanoCelda), static_cast<int>((avatar->y() + offsetCentroJugador) / tamanoCelda)));
     }
     return posiciones;
+}
+
+int VentanaJuego::obtenerEstrellas() const {
+    return controlador != nullptr ? controlador->obtenerEstrellas() : 0;
 }
