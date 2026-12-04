@@ -56,7 +56,6 @@ private:
     int indiceDano = 0;
     int indiceEliminar = 0;
 
-    QSoundEffect* efectoBoton = nullptr;
     QSoundEffect* efectoCura = nullptr;
     QSoundEffect* efectoPortal = nullptr;
     QSoundEffect* efectoCaja = nullptr;

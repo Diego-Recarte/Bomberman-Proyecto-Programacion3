@@ -51,7 +51,7 @@ void GestorAudio::prepararEfectos(){
     crearGrupo(grupoDano, "qrc:/sonidodano");
     crearGrupo(grupoEliminar, "qrc:/sonidoeliminar");
 
-    efectoBoton = crearEfecto("qrc:/boton.wav");
+
     efectoCura = crearEfecto("qrc:/sonidocura");
     efectoPortal = crearEfecto("qrc:/sonidoportal");
     efectoCaja = crearEfecto("qrc:/sonidocaja");
@@ -169,9 +169,9 @@ void GestorAudio::aplicarVolumenEfectos(){
         }
     }
 
-    QSoundEffect* simples[7] = {efectoBoton,efectoCura,efectoPortal,efectoCaja,efectoMasVida,efectoMasBombas,efectoVelocidad};
+    QSoundEffect* simples[6] = {efectoCura,efectoPortal,efectoCaja,efectoMasVida,efectoMasBombas,efectoVelocidad};
 
-    for (int i = 0; i < 7; ++i) {
+    for (int i = 0; i < 6; ++i) {
         if (simples[i] != nullptr) {
             simples[i]->setVolume(volumenEfectos);
         }
