@@ -2,6 +2,15 @@
 #include <algorithm>
 #include <cctype>
 
+#include <QDir>
+#include <QStandardPaths>
+
+SistemaUsuarios::SistemaUsuarios(){
+    const QString carpeta = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(carpeta);
+    rutaArchivo = (carpeta + "/archivoUsuario.txt").toStdString();
+}
+
 bool SistemaUsuarios::registrar(const std::string& nombre,const std::string& contrasena,std::string& error){
     error.clear();
 
@@ -79,10 +88,10 @@ bool SistemaUsuarios::borrarCuentaActiva(){
 
 
 void SistemaUsuarios::cargarUsuariosDesdeArchivo(){
-    std::ifstream archivoEntrada(NOMBRE_ARCHIVO.c_str());
+    std::ifstream archivoEntrada(rutaArchivo.c_str());
     usuarios.vaciar();
 
-    if (!archivoEntrada. is_open()){
+    if (!archivoEntrada.is_open()){
         return;
     }
 
@@ -164,7 +173,7 @@ void SistemaUsuarios::cargarUsuariosDesdeArchivo(){
 }
 
 void  SistemaUsuarios::guardarUsuariosEnArchivo(){
-    std::ofstream archivoSalida(NOMBRE_ARCHIVO.c_str(),  std::ios::trunc);
+    std::ofstream archivoSalida(rutaArchivo.c_str(),  std::ios::trunc);
 
     if (!archivoSalida.is_open()){
         return;
